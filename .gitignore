@@ -1,0 +1,7 @@
+# Local vector store: rebuild with `python ingest_structured.py <spec.pdf>`
+qdrant_data/
+# AUTOSAR spec PDFs: download from autosar.org
+*.pdf
+__pycache__/
+*.pyc
+.venv/

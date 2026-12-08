@@ -1,0 +1,30 @@
+{"q": "After CanIf has been initialized, in which PDU channel mode are the channels?", "ids": ["SWS_CANIF_00864"], "type": "behavior"}
+{"q": "What PDU channel mode does CanIf switch to when a CAN controller goes bus-off?", "ids": ["SWS_CANIF_00866"], "type": "behavior"}
+{"q": "When a channel goes fully offline, what happens to the transmit buffers and to the Rx/Tx notifications for the upper layers?", "ids": ["SWS_CANIF_00073"], "type": "behavior"}
+{"q": "In offline-active mode, does a transmit request actually reach the CAN driver, and what does the upper layer get back?", "ids": ["SWS_CANIF_00072"], "type": "behavior"}
+{"q": "What happens if the upper layer sends a new PDU while all elements of its transmit buffer are already occupied?", "ids": ["SWS_CANIF_00837"], "type": "behavior"}
+{"q": "In which order does CanIf send out the PDUs waiting in its transmit buffers?", "ids": ["SWS_CANIF_00070"], "type": "behavior"}
+{"q": "When exactly is a buffered PDU removed from the CanIf transmit buffer after it has been handed to the driver?", "ids": ["SWS_CANIF_00183"], "type": "behavior"}
+{"q": "Can I turn on the receive length check for a single PDU if it is switched off for the whole module?", "ids": ["SWS_CANIF_00902"], "type": "behavior"}
+{"q": "Which error does CanIf report when a received frame is shorter than the configured PDU length?", "ids": ["SWS_CANIF_00168"], "type": "behavior"}
+{"q": "When is software filtering of received CAN IDs mandatory in CanIf?", "ids": ["SWS_CANIF_00663"], "type": "behavior"}
+{"q": "Which module does CanIf inform when the CAN driver reports a bus-off?", "ids": ["SWS_CANIF_00724"], "type": "behavior"}
+{"q": "What do CanIf services return if they are called before the module is initialized?", "ids": ["SWS_CANIF_00661"], "type": "behavior"}
+{"q": "With partial networking enabled and the Tx filter active, which frames can still be transmitted?", "ids": ["SWS_CANIF_00750"], "type": "behavior"}
+{"q": "Which events cause CanIf to switch off the partial networking transmit filter again?", "ids": ["SWS_CANIF_00751", "SWS_CANIF_00896"], "type": "multi"}
+{"q": "On a CAN wake-up, how does CanIf find out which controller or transceiver woke the ECU?", "ids": ["SWS_CANIF_00395"], "type": "behavior"}
+{"q": "How do the abstract controller IDs in CanIf map onto the controllers of several different CAN drivers?", "ids": ["SWS_CANIF_00653"], "type": "behavior"}
+{"q": "What does CanIf_SetBaudrate call in the CAN driver?", "ids": ["SWS_CANIF_00868"], "type": "exact_term"}
+{"q": "What happens if CanIf_GetTxConfirmationState is called with an invalid ControllerId?", "ids": ["SWS_CANIF_00736"], "type": "exact_term"}
+{"q": "Can CanIf_ReadRxPduData be used for an Rx PDU that receives a range of CAN IDs?", "ids": ["SWS_CANIF_00329"], "type": "exact_term"}
+{"q": "When is CANIF_E_DATA_LENGTH_MISMATCH reported, and what happens to the extra data?", "ids": ["SWS_CANIF_00895"], "type": "exact_term"}
+{"q": "Is a NULL SduDataPtr allowed in CanIf_Transmit?", "ids": ["SWS_CANIF_00882"], "type": "exact_term"}
+{"q": "Which configuration parameter enables CanIf_SetDynamicTxId?", "ids": ["SWS_CANIF_00357"], "type": "exact_term"}
+{"q": "Which header file does CanIf include when CanIfBusMirroringSupport is enabled?", "ids": ["SWS_CANIF_00903"], "type": "exact_term"}
+{"q": "Where are security events reported when CanIfEnableSecurityEventReporting is true?", "ids": ["SWS_CANIF_00913"], "type": "exact_term"}
+{"q": "What happens to transmit requests when a CAN controller is stopped?", "ids": ["SWS_CANIF_00866", "SWS_CANIF_00489"], "type": "multi"}
+{"q": "What does CanIf do with the CAN ID of a dynamic receive PDU?", "ids": ["SWS_CANIF_00848", "SWS_CANIF_00847"], "type": "multi"}
+{"q": "What termination resistance is required at each end of a CAN bus?", "ids": [], "type": "negative"}
+{"q": "What is the default STmin value used by CanTp for segmented transfers?", "ids": [], "type": "negative"}
+{"q": "How long is the UDS P2 server timeout handled by the Dcm?", "ids": [], "type": "negative"}
+{"q": "Which sample point should be configured for a 500 kbit/s CAN channel?", "ids": [], "type": "negative"}

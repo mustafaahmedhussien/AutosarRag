@@ -1,0 +1,5 @@
+pymupdf
+sentence-transformers
+qdrant-client>=1.10
+requests
+rank_bm25

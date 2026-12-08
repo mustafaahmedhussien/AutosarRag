@@ -1,0 +1,302 @@
+{
+  "summary": {
+    "hit@1": 0.4230769230769231,
+    "hit@5": 0.6923076923076923,
+    "mrr": 0.5217948717948718,
+    "cited": 0.38461538461538464,
+    "refused": 1.0
+  },
+  "results": [
+    {
+      "q": "After CanIf has been initialized, in which PDU channel mode are the channels?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00864"
+      ],
+      "rank": 5,
+      "answer": "After CanIf has been initialized, the channels are in CANIF_OFFLINE mode. This is stated in the context as \"During initialization CanIf shall switch every channel to CANIF_OFFLINE.\"",
+      "cited": false
+    },
+    {
+      "q": "What PDU channel mode does CanIf switch to when a CAN controller goes bus-off?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00866"
+      ],
+      "rank": 1,
+      "answer": "CanIf switches to CANIF_OFFLINE when a CAN controller goes bus-off. This is indicated by the requirement [SWS_CANIF_00866] which states that when CanIf_SetControllerMode(ControllerId, CAN_CS_STOPPED) or CanIf_ControllerBusOff(ControllerId) is called, CanIf shall set the PDU channel mode of the corresponding channel to CANIF_TX_OFFLINE. However, when a BusOff event occurs, CANIF_OFFLINE mode is implied due to the fact that no L-PDUs can be transmitted.",
+      "cited": true
+    },
+    {
+      "q": "When a channel goes fully offline, what happens to the transmit buffers and to the Rx/Tx notifications for the upper layers?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00073"
+      ],
+      "rank": 2,
+      "answer": "When a Physical Channel goes fully offline (CANIF_OFFLINE mode), the corresponding CanIf transmit buffers are cleared. Additionally, the transmit confirmation callback services of the upper layer modules are prevented from being invoked. However, the receive indication callback services of the upper layer modules are enabled, meaning they can be invoked for incoming messages. This mode is typically used for diagnostic usage to avoid bus traffic without impacting the notification mechanism.",
+      "cited": false
+    },
+    {
+      "q": "In offline-active mode, does a transmit request actually reach the CAN driver, and what does the upper layer get back?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00072"
+      ],
+      "rank": 1,
+      "answer": "In offline-active mode, a transmit request does not actually reach the CAN driver. Instead, the upper layer gets back that the transmit confirmation handling is executed immediately at the end of the transmit request, as specified by the service [SWS_CANIF_00072]. This is a simulation of successful transmission, where the upper layer handles the execution of transmit confirmations.",
+      "cited": true
+    },
+    {
+      "q": "What happens if the upper layer sends a new PDU while all elements of its transmit buffer are already occupied?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00837"
+      ],
+      "rank": 3,
+      "answer": "If the upper layer sends a new PDU while all elements of its transmit buffer are already occupied, the CanDrv will return CAN_BUSY. In this case, CanIf will call Can_Write() with a new L-PDU, but since the buffer size is greater than zero and all buffer elements are busy, CanIf_Transmit() will return E_NOT_OK. The new L-PDU or its Transmit Request will not be stored in the buffer, and the CanIf will not attempt to store it, adhering to the condition described in [SWS_CANIF_00837].",
+      "cited": true
+    },
+    {
+      "q": "In which order does CanIf send out the PDUs waiting in its transmit buffers?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00070"
+      ],
+      "rank": 2,
+      "answer": "CanIf sends out the PDUs waiting in its transmit buffers in priority order per each High Transmission Handle (HTH). It does not differentiate between L-PDUs and Transmit Requests. This is specified in [SWS_CANIF_00070].",
+      "cited": true
+    },
+    {
+      "q": "When exactly is a buffered PDU removed from the CanIf transmit buffer after it has been handed to the driver?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00183"
+      ],
+      "rank": 1,
+      "answer": "Based on the provided context, a buffered PDU is removed from the CanIf transmit buffer by CanIf itself. This occurs after the driver (CanDrv) requests and transmits the L-PDU successfully. The activity described in [Chunk 2 | page 157] indicates that after the CanIf_TxConfirmation function is called by CanDrv, CanIf checks the transmit buffers for pending L-PDUs. If a pending L-PDU is found, the highest priority one is requested for transmission by Can_Write(). Following successful transmission, the L-PDU is removed from the transmit buffers by CanIf.",
+      "cited": false
+    },
+    {
+      "q": "Can I turn on the receive length check for a single PDU if it is switched off for the whole module?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00902"
+      ],
+      "rank": null,
+      "answer": "No, the context indicates that if the Data Length Check is disabled globally, it can\u2019t be enabled individually per PDU. This is stated in [SWS_CANIF_00168].",
+      "cited": false
+    },
+    {
+      "q": "Which error does CanIf report when a received frame is shorter than the configured PDU length?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00168"
+      ],
+      "rank": null,
+      "answer": "CanIf reports runtime error code CANIF_E_DATA_LENGTH_MISMATCH when a received frame is shorter than the configured PDU length. This error is addressed in [SWS_CANIF_00893] and [SWS_CANIF_00895] of the provided context.",
+      "cited": false
+    },
+    {
+      "q": "When is software filtering of received CAN IDs mandatory in CanIf?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00663"
+      ],
+      "rank": null,
+      "answer": "I don't know. Based on the provided context, software filtering of received CAN IDs (referred to as software receive filter or software receive filtering) is optional (see multiplicity of 0..\u2217in Can- IfHrhRangeCfg). There is no explicit requirement that specifies software filtering is mandatory.",
+      "cited": false
+    },
+    {
+      "q": "Which module does CanIf inform when the CAN driver reports a bus-off?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00724"
+      ],
+      "rank": null,
+      "answer": "CanIf informs the corresponding upper layer module, primarily the CAN State Manager module, when the CAN driver reports a bus-off.",
+      "cited": false
+    },
+    {
+      "q": "What do CanIf services return if they are called before the module is initialized?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00661"
+      ],
+      "rank": null,
+      "answer": "If the service CanIf_Init() was not previously called, the functions CanIf_GetCurrentTime(), CanIf_GetIngressTimeStamp(), and CanIf_GetEgressTimeStamp() shall raise the development error CANIF_E_UNINIT if development error detection is enabled.",
+      "cited": false
+    },
+    {
+      "q": "With partial networking enabled and the Tx filter active, which frames can still be transmitted?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00750"
+      ],
+      "rank": 5,
+      "answer": "With partial networking enabled and the Tx filter active, only the Tx L-PDUs that are configured as CanIfTxPduPnFilterPdus for the respective CAN Controller can still be transmitted. All other Tx requests to that CAN Controller will be blocked, as specified in [SWS_CANIF_00750].",
+      "cited": true
+    },
+    {
+      "q": "Which events cause CanIf to switch off the partial networking transmit filter again?",
+      "type": "multi",
+      "ids": [
+        "SWS_CANIF_00751",
+        "SWS_CANIF_00896"
+      ],
+      "rank": null,
+      "answer": "[Chunk 3 | page 74] provides information about Partial Networking (PN) and CanIf behavior when it is enabled. However, there is no specific event mentioned in the provided context that causes CanIf to switch off the partial networking transmit filter again. Therefore, based on the information given, I do not know.",
+      "cited": false
+    },
+    {
+      "q": "On a CAN wake-up, how does CanIf find out which controller or transceiver woke the ECU?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00395"
+      ],
+      "rank": null,
+      "answer": "On a CAN wake-up, CanIf finds out which controller or transceiver woke the ECU by checking the configured input reference to EcuMWakeupSource in CanDrvs. This information is obtained via the reference CanIfCtrlCanCtrlRef, which CanIf just has to find out the exact CAN hardware device, irrespective of the implementation specifics.",
+      "cited": false
+    },
+    {
+      "q": "How do the abstract controller IDs in CanIf map onto the controllers of several different CAN drivers?",
+      "type": "behavior",
+      "ids": [
+        "SWS_CANIF_00653"
+      ],
+      "rank": 3,
+      "answer": "The abstract controller IDs in CanIf abstract from the different controllers of the different CanDrv instances. The range of the ControllerIds within the CanIf starts with '0'. It is configurable via CanIfCtrlId. This abstraction allows CanIf to derive the corresponding CAN Controller and implicitly the corresponding CanDrv serving the affected Hardware Unit.",
+      "cited": false
+    },
+    {
+      "q": "What does CanIf_SetBaudrate call in the CAN driver?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00868"
+      ],
+      "rank": 1,
+      "answer": "CanIf_SetBaudrate() calls Can_SetBaudrate(Controller, BaudRateConfigID) for the requested CAN Controller in the CAN driver.",
+      "cited": false
+    },
+    {
+      "q": "What happens if CanIf_GetTxConfirmationState is called with an invalid ControllerId?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00736"
+      ],
+      "rank": 1,
+      "answer": "If CanIf_GetTxConfirmationState is called with an invalid ControllerId, the CanIf shall report development error code CANIF_E_PARAM_CONTROLLERID to the Det_ReportError service of the DET module.",
+      "cited": false
+    },
+    {
+      "q": "Can CanIf_ReadRxPduData be used for an Rx PDU that receives a range of CAN IDs?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00329"
+      ],
+      "rank": 1,
+      "answer": "[SWS_CANIF_00329] states that [SWS_CANIF_00329] \u2308CanIf_ReadRxPduData() shall not be used for CanIfRxSduId, which are defined to receive multiple CAN-Ids (range reception).\u230b Therefore, CanIf_ReadRxPduData cannot be used for an Rx PDU that receives a range of CAN IDs.",
+      "cited": true
+    },
+    {
+      "q": "When is CANIF_E_DATA_LENGTH_MISMATCH reported, and what happens to the extra data?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00895"
+      ],
+      "rank": 2,
+      "answer": "CANIF_E_DATA_LENGTH_MISMATCH is reported when the rejected data length exceeds the configured size. In this case, CanIf buffers the configured amount of data and discards the rest, and then reports this runtime error code to the Det_ReportRuntimeError() service of the DET module. This is detailed in [SWS_CANIF_00168] and [SWS_CANIF_00895].",
+      "cited": true
+    },
+    {
+      "q": "Is a NULL SduDataPtr allowed in CanIf_Transmit?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00882"
+      ],
+      "rank": 1,
+      "answer": "Yes, a NULL SduDataPtr is allowed in CanIf_Transmit if the PDU is configured for triggered transmission, as specified by [SWS_CANIF_00882].",
+      "cited": true
+    },
+    {
+      "q": "Which configuration parameter enables CanIf_SetDynamicTxId?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00357"
+      ],
+      "rank": 1,
+      "answer": "CanIf- PublicSetDynamicTxIdApi.",
+      "cited": false
+    },
+    {
+      "q": "Which header file does CanIf include when CanIfBusMirroringSupport is enabled?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00903"
+      ],
+      "rank": 1,
+      "answer": "When CanIfBusMirroringSupport is enabled, CanIf includes the header file Mirror.h. This information is provided in the requirement [SWS_CANIF_00903].",
+      "cited": true
+    },
+    {
+      "q": "Where are security events reported when CanIfEnableSecurityEventReporting is true?",
+      "type": "exact_term",
+      "ids": [
+        "SWS_CANIF_00913"
+      ],
+      "rank": 1,
+      "answer": "When CanIfEnableSecurityEventReporting is true, security events are reported to the IdsM via the interfaces defined in AUTOSAR_SWS_BSWGeneral. This information is provided in [SWS_CANIF_00913].",
+      "cited": true
+    },
+    {
+      "q": "What happens to transmit requests when a CAN controller is stopped?",
+      "type": "multi",
+      "ids": [
+        "SWS_CANIF_00866",
+        "SWS_CANIF_00489"
+      ],
+      "rank": null,
+      "answer": "When a CAN controller is stopped (STOPPED mode), CanIf's transmit request function CanIf_Transmit() ([SWS_CANIF_00005]) is not able to operate re-entrant for transmitting L-PDUs. This is because the CanIf expects that the CAN Controller remains in STOPPED mode, like after a power-on reset, after the initialization process has been completed. In this mode, both CanIf and CanDrv are neither able to transmit nor receive CAN L-PDUs. Therefore, any transmit requests made during this mode would not be able to complete successfully as the hardware is not available for transmission.",
+      "cited": false
+    },
+    {
+      "q": "What does CanIf do with the CAN ID of a dynamic receive PDU?",
+      "type": "multi",
+      "ids": [
+        "SWS_CANIF_00848",
+        "SWS_CANIF_00847"
+      ],
+      "rank": 1,
+      "answer": "CanIf shall place the received CAN ID in the MetaDataItem of type CAN_ID_32 for dynamic Receive L-PDUs.",
+      "cited": false
+    },
+    {
+      "q": "What termination resistance is required at each end of a CAN bus?",
+      "type": "negative",
+      "ids": [],
+      "answer": "I don't know. The provided context does not mention any termination resistance requirements for CAN bus ends.",
+      "refused": true
+    },
+    {
+      "q": "What is the default STmin value used by CanTp for segmented transfers?",
+      "type": "negative",
+      "ids": [],
+      "answer": "I don't know. The context provided does not contain any information regarding the default STmin value used by CanTp for segmented transfers.",
+      "refused": true
+    },
+    {
+      "q": "How long is the UDS P2 server timeout handled by the Dcm?",
+      "type": "negative",
+      "ids": [],
+      "answer": "The context provided does not contain any information regarding the UDS P2 server timeout handled by the Dcm. Therefore, the answer to how long is the UDS P2 server timeout handled by the Dcm is: I don't know.",
+      "refused": true
+    },
+    {
+      "q": "Which sample point should be configured for a 500 kbit/s CAN channel?",
+      "type": "negative",
+      "ids": [],
+      "answer": "The context provided does not contain specific information about configuring sample points for a 500 kbit/s CAN channel. Therefore, I cannot answer the question based on the given context.",
+      "refused": true
+    }
+  ]
+}

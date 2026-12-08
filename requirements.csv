@@ -1,0 +1,562 @@
+id,page,text
+SWS_CANIF_00287,23,"). 5.6 Configuration The CanIf design is optimized to manage CAN protocol specific capabilities and han- dling of the used underlying CAN Controller. The CanIf is capable to change the CAN configuration without a re-build. Therefore, the function CanIf_Init() (see"
+SWS_CANIF_00001,23,") retrieves the required CAN con- figuration information from configuration containers and parameters, which are speci- fied (linked as references, or additional parameters) in Chapter 10, see Figure 10.1. This section gives a summary of the retrieved information, e.g.: • Number of CAN Controllers. "
+SWS_CANIF_00378,24,⌈CanIf shall access the location of the API of all used underly- ing CanDrvs for link time configuration by a set of function pointers for each CanDrv.⌋ The values for the function pointers for each CanDrv are given at link time. 5.7.2 Header file structure
+SWS_CANIF_00672,24,"⌈The header file CanIf.h only contains extern declarations of constants, global data and services that are specified in CanIf.⌋ Constants, global data types and functions that are only used by CanIf internally, are declared within CanIf.c."
+SWS_CANIF_00903,24,Upstream requirements: SRS_Can_01172 ⌈CanIf shall include the header file Mirror.h if Bus Mirroring is enabled (see Can- IfBusMirroringSupport).⌋ 24 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 6 Requirements Tracing The following tables referen
+SWS_CANIF_00913,25,
+SWS_CANIF_00915,25,
+SWS_CANIF_00916,25,
+SWS_CANIF_00917,25,
+SWS_CANIF_00918,25,
+SWS_CANIF_00919,25,
+SWS_CANIF_00920,25,
+SWS_CANIF_00921,25,
+SWS_CANIF_91008,25,
+SWS_CANIF_91009,25,
+SWS_CANIF_91010,25,
+SWS_CANIF_92000,25,
+SWS_CANIF_92001,25,
+SWS_CANIF_92002,25,
+SWS_CANIF_92003,25,
+SRS_BSW_00101,25,The Basic Software Module shall be able to initialize variables and hardware in a separate initialization function
+SRS_BSW_00312,25,Shared code shall be reentrant
+SWS_CANIF_00064,25,
+SRS_BSW_00323,25,All AUTOSAR Basic Software Modules shall check passed API parameters for validity
+SWS_CANIF_00311,25,
+SWS_CANIF_00313,25,
+SWS_CANIF_00319,25,
+SWS_CANIF_00320,25,
+SWS_CANIF_00325,25,
+SWS_CANIF_00326,25,
+SWS_CANIF_00331,25,
+SWS_CANIF_00336,25,
+SWS_CANIF_00341,25,
+SWS_CANIF_00346,25,
+SWS_CANIF_00352,25,
+SWS_CANIF_00353,25,
+SWS_CANIF_00364,25,
+SWS_CANIF_00398,25,
+SWS_CANIF_00404,25,
+SWS_CANIF_00410,25,
+SWS_CANIF_00416,25,
+SWS_CANIF_00417,25,
+SWS_CANIF_00419,25,
+SWS_CANIF_00429,25,
+SWS_CANIF_00535,25,
+SWS_CANIF_00536,25,
+SWS_CANIF_00537,25,
+SWS_CANIF_00538,25,
+SWS_CANIF_00648,25,
+SWS_CANIF_00649,25,
+SWS_CANIF_00650,25,
+SWS_CANIF_00656,25,
+SWS_CANIF_00657,25,
+SWS_CANIF_00774,25,
+SWS_CANIF_00860,25,
+SWS_CANIF_00869,25,
+SWS_CANIF_00898,25,
+SWS_CANIF_00899,25,
+SWS_CANIF_00907,25,
+SWS_CANIF_00908,25,
+SWS_CANIF_00909,25,
+SWS_CANIF_00910,25,
+SWS_CANIF_00912,25,
+SRS_BSW_00336,25,Basic SW module shall be able to shutdown
+SWS_CANIF_91002,25,
+SRS_BSW_00348,25,All AUTOSAR standard types and constants shall be placed and organized in a standard type header file
+SWS_CANIF_00142,25,
+SRS_BSW_00353,25,All integer type definitions of target and compiler specific scope shall be placed and organized in a single type header
+SRS_BSW_00358,25,The return type of init() functions implemented by AUTOSAR Basic Software Modules shall be void
+SRS_BSW_00405,25,BSW Modules shall support multiple configuration sets
+SRS_BSW_00407,25,Each BSW module shall provide a function to read out the version information of a dedicated module implementation
+SWS_CANIF_00158,25,▽ 25 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 △ Requirement Description Satisfied by
+SRS_BSW_00411,26,All AUTOSAR Basic Software Modules shall apply a naming rule for enabling/disabling the existence of the API
+SRS_BSW_00414,26,Init functions shall have a pointer to a configuration structure as single parameter
+SRS_Can_01001,26,The CAN Interface implementation and interface shall be independent from underlying CAN Controller and CAN Transceiver
+SWS_CANIF_00023,26,
+SRS_Can_01005,26,The CAN Interface shall perform a check for correct DLC of received PDUs
+SWS_CANIF_00026,26,
+SRS_Can_01008,26,The CAN Interface shall provide a transmission request service
+SWS_CANIF_00005,26,
+SRS_Can_01009,26,The CAN Interface shall provide a transmission confirmation dispatcher
+SWS_CANIF_00007,26,
+SRS_Can_01011,26,The CAN Interface shall provide a transmit buffer
+SWS_CANIF_00068,26,
+SRS_Can_01018,26,The CAN Interface shall have an interface to the static configuration information of the CAN Driver
+SWS_CANIF_00030,26,
+SRS_Can_01020,26,The TX-Buffer shall be statically configurable
+SWS_CANIF_00063,26,
+SRS_Can_01021,26,CAN The CAN Interface shall implement an interface for initialization
+SRS_Can_01022,26,The CAN Interface shall support the selection of configuration sets
+SRS_Can_01027,26,The CAN Interface shall provide a service to change the CAN Controller mode.
+SWS_CANIF_00003,26,
+SRS_Can_01028,26,The CAN Interface shall provide a service to query the CAN controller state
+SWS_CANIF_00229,26,
+SRS_Can_01029,26,The CAN Interface shall report bus-off state of a device to an upper layer
+SWS_CANIF_00014,26,
+SRS_Can_01114,26,Data Consistency of L-PDUs to transmit shall be guaranteed
+SWS_CANIF_00033,26,
+SRS_Can_01125,26,The CAN stack shall ensure not to lose messages in receive direction
+SWS_CANIF_00194,26,
+SRS_Can_01126,26,The CAN stack shall be able to produce 100% bus load
+SWS_CANIF_00381,26,
+SWS_CANIF_00382,26,
+SWS_CANIF_00881,26,
+SRS_Can_01129,26,The CAN Interface module shall provide a procedural interface to read out data of single CAN messages by upper layers (Polling mechanism)
+SRS_Can_01130,26,Receive Status Interface of CAN Interface
+SWS_CANIF_00202,26,
+SWS_CANIF_00230,26,
+SRS_Can_01131,26,The CAN Interface module shall provide the possibility to have polling and callback notification mechanism in parallel
+SRS_Can_01136,27,The CAN Interface module shall provide a service to check for validation of a CAN wake-up event
+SWS_CANIF_00179,27,
+SRS_Can_01140,27,The CAN Interface shall support both Standard (11bit) and Extended (29bit) Identifiers
+SWS_CANIF_00281,27,
+SWS_CANIF_00877,27,
+SRS_Can_01141,27,The CAN Interface shall support both Standard (11bit) and Extended (29bit) Identifiers at same time on one network
+SWS_CANIF_00243,27,
+SRS_Can_01151,27,The CAN Interface shall provide a service to check for a CAN Wake-up event.
+SWS_CANIF_00286,27,
+SRS_Can_01162,27,CAN Interface shall support classic CAN and CAN FD frames
+SWS_CANIF_00162,27,
+SWS_CANIF_00677,27,
+SWS_CANIF_00893,27,
+SWS_CANIF_00939,27,
+SRS_Can_01168,27,The CAN Interface shall implement an interface for de-initialization
+SRS_Can_01169,27,The CAN interface shall provide a function to return the current CAN controller error state
+SWS_CANIF_91001,27,
+SRS_Can_01172,27,The CAN Interface shall provide a function to provide received and transmitted frames to the Bus Mirroring
+SWS_CANIF_00904,27,
+SWS_CANIF_00905,27,
+SWS_CANIF_00906,27,
+SWS_CANIF_00911,27,
+SRS_Can_01181,27,"If partial networking is used, the ECU shall secure that the first message on the bus is the wakeup frame."
+SWS_CANIF_91011,27,
+SWS_CANIF_91012,27,
+SWS_CANIF_91013,27,
+SWS_CANIF_91014,27,
+SRS_Can_02003,27,The CAN Interface shall support CAN XL frames
+SWS_CANIF_00937,27,
+SWS_CANIF_00938,27,
+SWS_CANIF_00940,27,
+SWS_CANIF_00941,27,
+SWS_CANIF_00942,27,
+SWS_CANIF_00943,27,
+SWS_CANIF_00944,27,
+SWS_CANIF_00945,27,
+SWS_CANIF_00946,27,
+SWS_CANIF_00947,27,
+SWS_CANIF_00948,27,
+SWS_CANIF_00949,27,
+SWS_CANIF_00950,27,
+SWS_CANIF_00951,27,
+SWS_CANIF_00952,27,
+SWS_CANIF_00953,27,
+SWS_CANIF_00954,27,
+SWS_CANIF_00955,27,
+SWS_CANIF_00956,27,
+SWS_CANIF_00957,27,[SWS_CANIF_CONSTR_00001] [SWS_CANIF_CONSTR_00002] [SWS_CANIF_CONSTR_00003] [SWS_CANIF_CONSTR_00004] [SWS_CANIF_CONSTR_00005] [SWS_CANIF_CONSTR_00006] [SWS_CANIF_CONSTR_00007] [SWS_CANIF_CONSTR_00008] [SWS_CANIF_CONSTR_00009] [SWS_CANIF_CONSTR_00010] [SWS_CANIF_CONSTR_00011] [SWS_CANIF_CONSTR_00012] 
+SRS_Can_02004,27,CanIf Forwarding of L-PDUs to L-SDU Router
+SWS_CANIF_00056,27,
+SWS_CANIF_00383,27,
+SWS_CANIF_00739,27,
+SWS_CANIF_00885,27,
+SWS_CANIF_00967,27,▽ 27 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 △ Requirement Description Satisfied by
+SRS_Can_02005,28,The appropriate higher communication stack shall be notified by the CAN Interface via the L-SDU Router about an occurred reception
+SWS_CANIF_00075,28,
+SWS_CANIF_00489,28,
+SWS_CANIF_00665,28,
+SWS_CANIF_00666,28,
+SWS_CANIF_00662,30,⌈CanIf shall use two types of HOHs to enable access to Can- Drv: • Hardware Transmit Handle (HTH) and • Hardware Receive Handle (HRH). ⌋
+SWS_CANIF_00291,30,⌈Definition of HRH: The HRH shall be a handle referencing a logical Hardware Receive Object of the CAN Controller mailbox.⌋
+SWS_CANIF_00663,31,"⌈If the HRH references a reception unit configured for BasicCAN reception, software filtering shall be enabled in CanIf.⌋"
+SWS_CANIF_00664,31,"⌈If multiple HRHs are used, each HRH shall belong at least to a single or fixed group of Rx L-SDU (CanRxPduIds).⌋ 31 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 The HRH can be configured to receive • one single CanId (FullCAN) • a group of sing"
+SWS_CANIF_00292,33,⌈Definition of HTH: The HTH shall be a handle referencing a logical Hardware Transmit Object of the CAN Controller mailbox.⌋
+SWS_CANIF_00466,33,⌈Each CanIf Tx L-PDU shall statically be assigned to one CanIfBufferCfg configuration container at configuration time (see CanIfTxP- duBufferRef).⌋ Rationale for
+SWS_CANIF_00667,33,"⌈If multiple HTHs are used, each HTH shall belong to a single or fixed group of Tx L-PDU (CanTxPduIds).⌋"
+SWS_CANIF_00115,33,"⌈CanIf shall be able to use all HRHs and HTHs of one CanDrv as common, single numbering area starting with zero.⌋ The dedicated HRHs and HTHs are derived from the configuration set of CanDrv. The definition of HTH/HRH inside the numbering area and Hardware Objects is up to CanDrv. 7.3 Static L-PDUs "
+SWS_CANIF_00008,34,"). For L-PDU mode control refer to Section 7.19. Each L-PDU is associated with an upper layer module in order to ensure correct dis- patching during reception, transmission confirmation, and data access. Each upper layer module can use the L-PDUs to serve different CAN Controllers simultane- ously. "
+SWS_CANIF_00844,35,"⌈CanIf shall support dynamic L-PDUs, where the CanId or relevant parts of the CanId are placed in the MetaData of a L-SDU.⌋ 7.4.1 Dynamic Transmit L-PDUs Definition of dynamic Transmit L-PDUs: L-PDUs which allow reconfiguration of the CanId during runtime (CanIfTxPduType) or where the ID or parts th"
+SWS_CANIF_00189,35,) reconfigures the CanId of a dynamic L-PDU with CanIfTxPduType.
+SWS_CANIF_00188,35,"⌈CanIf shall process the two most significant bits of the CanId (see [1, Specification of CAN Driver], definition of Can_IdType"
+SWS_Can_00416,35,) to determine which type of CanId is used and thus how the dynamic Transmit L-PDU shall be transmitted.⌋
+SWS_CANIF_00673,35,"⌈The CanIf shall guarantee data consistency of the CanId in case of running function CanIf_SetDynamicTxId(). This service may be in- terrupted by a pre-emptive call of CanIf_Transmit() affecting the same L-PDU, see"
+SWS_CANIF_00855,35,"⌈If CanIfTxPduCanIdMask and CanIfTxPduCanId are omitted, the CanId is directly taken from the MetaData.⌋"
+SWS_CANIF_00856,35,⌈CanIfTxPduCanIdMask shall be ignored when meta data configuration does not contain CAN_ID_32 for this L-SDU.⌋
+SWS_CANIF_00854,35,"⌈If the MetaDataItem CAN_ID_32, CanIfTxPduCanIdMask and CanIfTxPduCanId are available, CanIfTxPduCanIdMask defines the bits in 35 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 CanIfTxPduCanId and the bits of the Can_IdType derived from CanIfTxPdu"
+SWS_CANIF_00857,36,⌈CanIf_Init() (see
+SWS_CANIF_00085,36,") initializes the CanIds of the dynamic Transmit L-PDUs with CanIfTxPduType to the value con- figured via CanIfTxPduCanId.⌋ 7.4.2 Dynamic receive L-PDUs Definition of dynamic Receive L-PDUs: L-PDUs that correspond to a set of CanIds, where the actually received CanId is provided to upper layers as p"
+SWS_CANIF_00847,36,"⌈Configuration shall ensure that dynamic Receive L-PDUs use an ID range or a mask and that the MetaDataItem CAN_ID_32 is configured for the L-SDU. Besides, the software filtering must be enabled for these L-SDUs.⌋"
+SWS_CANIF_00848,36,"⌈Upon reception of a dynamic L-SDU, CanIf shall place the CanId in the MetaDataItem of type CAN_ID_32.⌋ 7.5 Physical channel view A physical channel is linked with one CAN Controller and one CAN Transceiver, whereas one or multiple physical channels may be connected to a single network. The CanIf pr"
+SWS_CANIF_00653,37,"⌈The CanIf shall provide a ControllerId, which abstracts from the different Controllers of the different CanDrv instances. The range of the Con- trollerIds within the CanIf shall start with ’0’. It shall be configurable via CanIfC- trlId.⌋ Example: CanIf CanDrv A CanDrv B ControllerId 0 Controller 0"
+SWS_CANIF_00655,37,"⌈The CanIf shall provide a TransceiverId, which abstracts from the different Transceivers of the different CanTrcv instances. The range of the TransceiverIds within the CanIf shall start with ’0’. It shall be configurable via CanIfTrcvId.⌋ Example: CanIf CanDrv A CanDrv B TransceiverId 0 Transceiver"
+SWS_CANIF_00467,41,⌈CanIf shall configure and store an order on HTHs and HRHs for all HOHs derived from the configuration containers CanIfHthCfg and Can- IfHrhCfg.⌋
+SWS_CANIF_00468,41,⌈CanIf shall reference a hardware acceptance filter for each HOH derived from the configuration parameters CanIfHthIdSymRef and Can- IfHrhIdSymRef.⌋ The main difference between BasicCAN and FullCAN operation is in the need of a software acceptance filtering mechanism (see Section 7.20 “Software rece
+SWS_CANIF_00469,41,⌈CanIf shall give the possibility to configure and store a soft- ware acceptance filter for each HRH of type BasicCAN configured by parameter Can- IfHrhSoftwareFilter.⌋
+SWS_CANIF_00211,41,⌈CanIf shall execute the software acceptance filter from
+SWS_CANIF_00835,46,"a Tx L-PDU refers HTHs via the CanIfBufferCfg con- figuration container (see CanIfBufferCfg). This is valid if transmit buffering is not needed as well. In this case, the buffer size (see CanIfBufferSize) of the Can- IfBufferCfg has to be set to 0. Then CanIfBufferCfg configuration container is only"
+SWS_CANIF_00849,46,"⌈For dynamic Transmit L-PDUs, also the CanId has to be stored in the CanIfTxBuffer.⌋"
+SWS_CANIF_00895,47,"⌈If the rejected data length exceeds the configured size, CanIf shall: • buffer the configured amount of data and discard the rest • and report runtime error code CANIF_E_DATA_LENGTH_MISMATCH to the Det_ReportRuntimeError() service of the DET. ⌋"
+SWS_CANIF_00836,47,"⌈If it is possible to buffer a CanIf Tx L-PDU or a Transmit Request, because the buffer size of the assigned CanIfTxBuffer is bigger than zero (see"
+SWS_CANIF_00837,48,"⌈If the buffer size is greater zero, all buffer elements are busy and CanIf_Transmit() is called with a new L-PDU (no other instance of the same L-PDU is already stored in the buffer), then the new L-PDU or its Transmit Request shall not be stored and CanIf_Transmit() shall return E_NOT_OK.⌋ 7.11.2."
+SWS_CANIF_00386,48,⌈CanIf shall evaluate during transmit confirmation (see
+SWS_CANIF_00668,48,⌈If pending CanIf Tx L-PDUs or Transmit Requests are available in the CanIfTxBuffers as per
+SWS_CANIF_00070,48,).⌋
+SWS_CANIF_00183,48,"⌈When CanIf calls the function Can_Write() for prioritized L-PDUs and Transmit Requests stored in CanIfTxBuffer and the return value of Can_Write() is E_OK, then CanIf shall remove this L-PDU or Transmit Request from the Transmit L-PDU Buffer immediately, before the transmit confirmation re- turns.⌋"
+SWS_CANIF_00387,49,"⌈When function CanIf_Init() is called, CanIf shall initialize every Transmit L-PDU Buffer assigned to CanIf.⌋ The requirement"
+SWS_CANIF_00740,50,"⌈If CanIfPublicTxConfirmPollingSupport is enabled, CanIf shall buffer the information about a received TxConfirmation per CAN Con- troller, if the controller mode of that controller is in state CAN_CS_STARTED.⌋ 7.13 Receive data flow According to the AUTOSAR Basic Software Architecture the received "
+SWS_CANIF_00006,50,") of CanIf. The access to the L-PDU specific data is orga- nized by these parameters: • Hardware Receive Handle (HRH) • Received CAN Identifier (CanId) • Received Data Length • Reference to Received L-PDU The Received L-PDU is hardware dependent (nibble and byte ordering, access type) and allocated "
+SWS_CANIF_00389,53,"⌈If the function CanIf_RxIndication() is called, the CanIf shall process the Software Filtering on the received L-PDU, if configured (see multi- plicity of CanIfHrhRangeCfg equals 0..∗). If Software Filtering rejects the received L-PDU, the CanIf shall end the receive indication for that call of Can"
+SWS_CANIF_00390,53,⌈If CanIf accepts an L-PDU received via CanIf_RxIndica- tion() during Software Filtering (see
+SWS_CANIF_00297,53,⌈If CanIf has accepted a L-PDU received via CanIf_- RxIndication() during Data Length Check (see
+SWS_CANIF_00198,53,", ECUC_CanIf_00600).⌋"
+SWS_CANIF_00851,53,"⌈If MetaData item CAN_ID_32 is configured for a received L- -SDU, CanIf shall copy the PDU payload to the static receive buffer and the CAN ID to the MetaDataItem of type CAN_ID_32.⌋ 53 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11"
+SWS_CANIF_00199,54,"⌈After call of CanIf_RxIndication() and passing of soft- ware filtering and Data Length Check, CanIf shall store the received L-SDU in this receive L-SDU buffer. During the call of CanIf_ReadRxPduData() the assigned 54 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface"
+SWS_CANIF_00472,55,"⌈If configuration parameter CanIfPublicReadTxPduNoti- fyStatusApi is set to TRUE, CanIf shall store the current notification status for each transmit L-SDU.⌋"
+SWS_CANIF_00473,55,"⌈If configuration parameter CanIfPublicReadRxPduNoti- fyStatusApi is set to TRUE, CanIf shall store the current notification status for each receive L-SDU.⌋ Rationale for"
+SWS_CANIF_00391,55,and
+SWS_CANIF_00393,55,respectively
+SWS_CANIF_00392,55,and
+SWS_CANIF_00394,55,": This ’read-and-consume’ be- havior ensures, that at least one successful transmit or receive event occurred after last call of this service. 7.17 Data integrity"
+SWS_CANIF_00485,57,"⌈If a controller mode referenced by ControllerId enters state CAN_CS_STOPPED, then CanIf shall clear the CanIf transmit buffers assigned to the CAN Controller corresponding.⌋"
+SWS_CANIF_00724,58,"⌈When callback CanIf_ControllerBusOff(Control- lerId) is called, the CanIf shall call CanSM_ControllerBusOff(Control- lerId) of the CanSm or a CDD (see"
+SWS_CANIF_00559,58,","
+SWS_CANIF_00560,58,).⌋ Note for
+SWS_CANIF_00711,58,"⌈When callback CanIf_ControllerModeIndication (ControllerId, ControllerMode) is called, CanIf shall call CanSm_Con- trollerModeIndication(ControllerId, ControllerMode) of the CanSm or a CDD (see"
+SWS_CANIF_00691,58,","
+SWS_CANIF_00692,58,).⌋ Note for
+SWS_CANIF_00712,58,"⌈When callback CanIf_TrcvModeIndication (Transceiver, TransceiverMode) is called, CanIf shall call CanSM_- TransceiverModeIndication(TransceiverId, TransceiverMode) of the CanSm or a CDD (see"
+SWS_CANIF_00697,58,","
+SWS_CANIF_00698,58,).⌋ Note for
+SWS_CANIF_00395,59,"⌈When CanIf_CheckWakeup(EcuM_WakeupSourceType WakeupSource) is invoked, CanIf shall query CanDrvs / CanTrcvs via CanTrcv_- CheckWakeup() or Can_CheckWakeup(), which exact CAN hardware device caused the bus wake-up.⌋ 59 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface"
+SWS_CANIF_00720,60,"⌈If at least one function call of Can_CheckWakeup() or CanTrcv_CheckWakeup() returns E_OK to CanIf, then CanIf_CheckWakeup() shall return E_OK.⌋"
+SWS_CANIF_00678,60,"⌈If all calls of Can_CheckWakeup() or CanTrcv_Check- Wakeup() return E_NOT_OK to CanIf, then CanIf_CheckWakeup() shall return E_NOT_OK.⌋ 7.18.4.2 Wake-up Validation Note: When a CAN Controller / CAN Transceiver detects a bus wake-up event, then this will be notified to the ECU State Manager directly"
+SWS_CAN_00411,60,and CAN Controller State Diagram (see [1]) a direct transition from mode CAN_CS_SLEEP to CAN_CS_STARTED is not allowed.
+SWS_CANIF_00756,61,⌈When controller mode is set to CAN_CS_SLEEP the stored event from previous wake-up (first call of CanIf_RxIndication) shall be cleared (see
+SWS_CANIF_00874,62,). While CANIF_ONLINE and CANIF_OFFLINE affecting the whole communicatoin the PDU channel modes CANIF_TX_OFFLINE and CANIF_TX_OFFLINE_ACTIVE en- able/disable transmission path seperately. CanIf provides information about the current PDU channel mode via the service CanIf_GetPduMode(). 62 of 255 Docu
+SWS_CANIF_00864,63,⌈During initialization CanIf shall switch every channel to CANIF_OFFLINE.⌋
+SWS_CANIF_00865,63,"⌈If CanIf_SetControllerMode(ControllerId, CAN_- CS_SLEEP) is called, CanIf shall set the PDU channel mode of the corresponding channel to CANIF_OFFLINE.⌋"
+SWS_CANIF_00073,63,"⌈For Physical Channels switching to CANIF_OFFLINE mode CanIf shall: • prevent forwarding of transmit requests CanIf_Transmit() of associated L- -PDUs to CanDrv (return E_NOT_OK to the calling upper layer modules), • clear the corresponding CanIf transmit buffers, • prevent invocation of receive indi"
+SWS_CANIF_00866,64,"⌈If CanIf_SetControllerMode(ControllerId, CAN_- CS_STOPPED) or CanIf_ControllerBusOff(ControllerId) is called, CanIf shall set the PDU channel mode of the corresponding channel to CANIF_TX_OF- FLINE.⌋"
+SWS_CANIF_00118,64,"⌈If those Transmit L-PDUs, which are already waiting for transmission in the CAN Transmit Hardware Object, will be transmitted imme- diately after change to CANIF_TX_OFFLINE or CANIF_OFFLINE mode and a subse- quent BusOff event occurs, CanIf does not prohibit execution of the BusOff notifica- tion <"
+SWS_CANIF_00072,65,⌈For every L-PDU assigned to a channel which is in CANIF_- TX_OFFLINE_ACTIVE mode CanIf shall call the transmit confirmation callback ser- vices of the upper layer modules immediately instead of buffering or forwarding of the L-PDUs to CanDrv during the call of CanIf_Transmit().⌋ Note: During CANIF_
+SWS_CANIF_00645,67,"⌈A range of CanIds which shall pass the software receive filter shall either be defined by its upper limit (see CanIfHrhRangeRxPduUpperCanId) and lower limit (see CanIfHrhRangeRxPduLowerCanId) CanId, or by a base ID (see CanIfHrhRangeBaseId) and a mask that defines the relevant bits of the base ID ("
+SWS_CANIF_00646,68,⌈Each configurable range of CanIds (see
+SWS_CANIF_00852,68,"⌈If a range is (partly) contained in another range, or a single CanId is contained in a range, the software filter shall select the L-PDU based on the following assumptions: • A single CanId is always more relevant than a range. • A smaller range is more relevant than a larger range. ⌋ 68 of 255 Doc"
+SWS_CANIF_00902,69,"⌈The Data Length Check shall be processed if it is enabled globally (see CanIfPrivateDataLengthCheck) and not disabled individually per PDU (see CanIfRxPduDataLengthCheck).⌋ Hint: If the Data Length Check is disabled globally, it can’t be enabled individually per PDU."
+SWS_CANIF_00168,69,⌈If the Data Length Check rejects a received L-PDU (see
+SWS_CANIF_00829,69,⌈CanIf shall pass the received (see
+SWS_CANIF_00830,69,⌈CanIf shall pass the received (see
+SWS_CANIF_00747,74,"⌈If Partial Networking (PN) is enabled (see CanIfPublicPn- Support), CanIf shall support a PnTxFilter per CAN Controller which overlays the PDU channel modes.⌋"
+SWS_CANIF_00748,74,⌈The PnTxFilter of
+SWS_CANIF_00863,74,⌈PnTxFilter shall be enabled during initialization (ref. to
+SWS_CANIF_00749,74,"⌈If CanIf_SetControllerMode(ControllerId, CAN_- CS_SLEEP) is called the PnTxFilter of the corresponding CAN Controller shall be enabled (ref. to"
+SWS_CANIF_00750,74,"⌈If the PnTxFilter of a CAN Controller is enabled, CanIf shall block all Tx requests to that CAN Controller (return E_NOT_OK when CanIf_- Transmit() is called), except if the requested Tx L-PDUs is one of the configured CanIfTxPduPnFilterPdus of that CAN Controller. These CanIfTxPduPnFil- terPdus sh"
+SWS_CANIF_00751,75,"⌈If CanIf_TxConfirmation() is called, the corre- sponding PnTxFilter shall be disabled (ref. to"
+SWS_CANIF_00896,75,"⌈If CanIf_RxIndication() is called and PnTxFilter is en- abled, the corresponding PnTxFilter shall be disabled (ref. to"
+SWS_CANIF_00752,75,"⌈If the PnTxFilter of a CAN Controller is disabled, CanIf shall behave as requested via CanIf_SetPduMode() (see"
+SWS_CANIF_00878,75,"⌈If CanIf_SetPduMode(ControllerId, CANIF_TX_OF- FLINE) is called and Partial Networking is enabled (ref. to CanIfPublicPnSup- port) the PnTxFilter of the corresponding CAN Controller shall be enabled (ref. to"
+SWS_CANIF_91006,81,Definiton of development errors in module CanIf ⌈ Type of error Related error code Error value API service called with invalid CAN ID CANIF_E_PARAM_CANID 10 API service called with invalid hardware object CANIF_E_PARAM_HOH 12 API service called with invalid PDU ID CANIF_E_PARAM_LPDU 13 API service c
+SWS_CANIF_91007,81,Definiton of runtime errors in module CanIf ⌈ Type of error Related error code Error value Failed Data Length Check CANIF_E_INVALID_DATA_LENGTH 61 Data Length CANIF_E_DATA_LENGTH_MISMATCH 62 Transmit requested on offline PDU channel CANIF_E_STOPPED 70 Message length was exceeding the maximum length 
+SWS_CANIF_00144,84,Definition of datatype CanIf_ConfigType ⌈ Name CanIf_ConfigType Kind Structure implementation specific Type – Elements Comment The contents of the initialization data structure are CAN interface specific Description This type defines a data structure for the post build parameters of the CAN interfac
+SWS_CANIF_00523,84,⌈The initialization data structure for a specific CanIf_Config- Type shall include the definition of CanIf public parameters and the definition for each L-PDU/L-SDU.⌋ Note: The definition of CanIf public parameters and the definition for each L-PDU/ L-SDU are specified in Chapter 10. 8.2.2 CanIf_Pdu
+SWS_CANIF_00137,84,Definition of datatype CanIf_PduModeType ⌈ Name CanIf_PduModeType Kind Enumeration CANIF_OFFLINE 0x00 = 0 Transmit and receive path of the corresponding channel are disabled => no communication mode CANIF_TX_OFFLINE 0x01 Transmit path of the corresponding channel is disabled. The receive path is ena
+SWS_CANIF_00201,85,Definition of datatype CanIf_NotifStatusType ⌈ Name CanIf_NotifStatusType Kind Enumeration CANIF_TX_RX_ NOTIFICATION – The requested Rx/Tx CAN L-PDU was successfully transmitted or received. Range CANIF_NO_NOTIFICATION 0x00 No transmit or receive event occurred for the requested L-PDU. Description R
+SWS_CANIF_00661,85,⌈All CanIf API services other than CanIf_Init() and CanIf_GetVersionInfo() shall not execute their normal operation and return E_- NOT_OK unless the CanIf has been initialized with a preceding call of CanIf_Init ().⌋ 85 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interfac
+SWS_BSW_00152,87,","
+SWS_BSW_00072,87,","
+SWS_BSW_00232,87,","
+SWS_BSW_00233,87,". Caveat: Caller of the CanIf_DeInit() function has to be sure there are no on-going transmissions/receptions, nor any pending transmission confirmations. 8.3.3 CanIf_SetControllerMode"
+SWS_CANIF_00308,88,"⌈The service CanIf_SetControllerMode() shall call Can_SetControllerMode(Controller, Transition) for the requested CAN controller.⌋"
+SWS_CANIF_00317,91,"⌈The service CanIf_Transmit() shall not accept a transmit request, if the controller mode referenced by ControllerId is different to CAN_CS_- STARTED and the channel mode at least for the transmit path is not online or offline active.⌋"
+SWS_CANIF_00318,91,⌈CanIf_Transmit() shall call Can_Write() with the hard- ware transmit handle corresponding to the provided TxPduId and a Can_PduType structure where: • swPduHandle is set to the CanTxPduId used in the corresponding CanIf_- TxConfirmation() call • length is set to the value provided as PduInfoPtr->Sd
+SWS_CANIF_00894,91,"• id is set to the CAN ID associated with the TxPduId • sdu is set to the pointer provided as PduInfoPtr->SduDataPtr ⌋ Note: PduInfoPtr is a pointer to a L-SDU user memory, CAN Identifier, L-SDU han- dle and Data Length (see [1, Specification of CAN Driver]). 91 of 255 Document ID 12: AUTOSAR_CP_SWS"
+SWS_CANIF_00882,92,"⌈CanIf_Transmit() shall accept a NULL pointer as PduIn- foPtr->SduDataPtr, if the PDU is configured for triggered transmission: CanIfTx- PduTriggerTransmit = TRUE.⌋"
+ECUC_EcuC_00078,93,") ref- erenced by TxPduId and CanIfTxPduTruncation is enabled, CanIf shall transmit 93 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 data up to the length of the global PDU (see"
+SWS_CANIF_00900,94,⌈When CanIf_Transmit() is called with PduInfoPtr-> SduLength exceeding the length of the global PDU (see
+SWS_CANIF_00324,95,"⌈The function CanIf_ReadRxPduData() shall not accept a request and return E_NOT_OK, if the corresponding controller mode refrenced by Con- trollerId is different to CAN_CS_STARTED and the channel mode is in the receive path online.⌋"
+SWS_CANIF_00329,96,"⌈CanIf_ReadRxPduData() shall not be used for CanIfRxS- duId, which are defined to receive multiple CAN-Ids (range reception).⌋ Note: During the call of CanIf_ReadRxPduData() the buffer of CanIfRxInfoPtr is controlled by CanIf and this buffer should not be accessed for read/write from another call co"
+SWS_CANIF_00330,96,⌈Configuration of CanIf_ReadRxPduData(): This API can be enabled or disabled at pre-compile time configuration by the configuration parameter CanIfPublicReadRxPduDataApi.⌋ 8.3.8 CanIf_ReadTxNotifStatus
+SWS_CANIF_00335,97,⌈Configuration of CanIf_ReadTxNotifyStatus(): This API can be enabled or disabled at pre-compile time configuration globally by the parameter CanIfPublicReadTxPduNotifyStatusApi.⌋ 8.3.9 CanIf_ReadRxNotifStatus
+SWS_CANIF_00340,98,⌈Configuration of CanIf_ReadRxNotifStatus(): This API can be enabled or disabled at pre-compile time configuration globally by the parameter CanIfPublicReadRxPduNotifyStatusApi.⌋ 8.3.10 CanIf_SetPduMode
+SWS_CANIF_00009,99,"Definition of API function CanIf_GetPduMode ⌈ Service Name CanIf_GetPduMode Syntax Std_ReturnType CanIf_GetPduMode ( uint8 ControllerId, CanIf_PduModeType* PduModePtr ) Service ID [hex] 0x0a Sync/Async Synchronous Reentrancy Reentrant (Not for the same channel) Parameters (in) ControllerId All PDUs "
+SWS_CANIF_00355,102,"⌈If CanIf was not initialized before calling CanIf_SetDynam- icTxId(), then the function CanIf_SetDynamicTxId() shall not execute a recon- figuration of Tx CanId.⌋"
+SWS_CANIF_00357,102,⌈Configuration of CanIf_SetDynamicTxId(): This function shall be pre compile time configurable On/Off by the configuration parameter CanIf- PublicSetDynamicTxIdApi.⌋ 8.3.14 CanIf_SetTrcvMode
+SWS_CANIF_00358,102,"⌈The function CanIf_SetTrcvMode() shall call the function CanTrcv_SetOpMode(Transceiver, OpMode) on the corresponding requested CAN Transceiver Driver module.⌋ 102 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Note: The parameters of the service "
+SWS_CANIF_00362,103,"⌈Configuration of CanIf_SetTrcvMode(): The number of supported transceiver types for each network is set up in the configuration phase (see CanIfTrcvCfg and CanIfTrcvDrvCfg). If no transceiver is used, this function may be omitted. Therefore, if no transceiver is configured in LT or PB class the API"
+SWS_CANIF_00288,104,"Definition of API function CanIf_GetTrcvMode ⌈ Service Name CanIf_GetTrcvMode Syntax Std_ReturnType CanIf_GetTrcvMode ( uint8 TransceiverId, CanTrcv_TrcvModeType* TransceiverModePtr ) Service ID [hex] 0x0e Sync/Async Synchronous Reentrancy Non Reentrant Parameters (in) TransceiverId Abstracted CanIf"
+SWS_CANIF_00363,104,"⌈The function CanIf_GetTrcvMode() shall call the function CanTrcv_GetOpMode(Transceiver, OpMode) on the corresponding requested CAN Transceiver Driver module.⌋ Note: The parameters of the function CanTrcv_GetOpMode are of type: • OpMode: CanTrcv_TrcvModeType (desired operation mode) • Transceiver: u"
+SWS_CANIF_00367,105,"⌈Configuration of CanIf_GetTrcvMode(): The number of supported transceiver types for each network is set up in the configuration phase (see CanIfTrcvCfg and CanIfTrcvDrvCfg). If no transceiver is used, this function may be omitted. Therefore, if no transceiver is configured in LT or PB class the API"
+SWS_CANIF_00289,105,"Definition of API function CanIf_GetTrcvWakeupReason ⌈ Service Name CanIf_GetTrcvWakeupReason Syntax Std_ReturnType CanIf_GetTrcvWakeupReason ( uint8 TransceiverId, CanTrcv_TrcvWakeupReasonType* TrcvWuReasonPtr ) Service ID [hex] 0x0f Sync/Async Synchronous Reentrancy Non Reentrant Parameters (in) T"
+SWS_CANIF_00368,105,"⌈The function CanIf_GetTrcvWakeupReason() shall call CanTrcv_GetBusWuReason(Transceiver, Reason) on the corresponding re- quested CanTrcv.⌋ 105 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Note: The parameters of the function CanTrcv_GetBusWuRea"
+SWS_CANIF_00371,106,"⌈Configuration of CanIf_GetTrcvWakeupReason(): The number of supported transceiver types for each network is set up in the configura- tion phase (see CanIfTrcvCfg and CanIfTrcvDrvCfg). If no transceiver is used, this function may be omitted. Therefore, if no transceiver is configured in LT or PB cla"
+SWS_CANIF_00290,107,"Definition of API function CanIf_SetTrcvWakeupMode ⌈ Service Name CanIf_SetTrcvWakeupMode Syntax Std_ReturnType CanIf_SetTrcvWakeupMode ( uint8 TransceiverId, CanTrcv_TrcvWakeupModeType TrcvWakeupMode ) Service ID [hex] 0x10 Sync/Async Synchronous Reentrancy Non Reentrant TransceiverId Abstracted Ca"
+SWS_CANIF_00372,107,"⌈The function CanIf_SetTrcvWakeupMode() shall call CanTrcv_SetWakeupMode(Transceiver, TrcvWakeupMode) on the corre- sponding requested CanTrcv.⌋ Info: The parameters of the function CanTrcv_SetWakeupMode() are of type: • TrcvWakeupMode: CanTrcv_TrcvWakeupModeType (see [2, Specification of CAN Transc"
+SWS_CANIF_00373,108,"⌈Configuration of CanIf_SetTrcvWakeupMode(): The num- ber of supported transceiver types for each network is set up in the configuration phase (see CanIfTrcvCfg and CanIfTrcvDrvCfg). If no transceiver is used, this function may be omitted. Therefore, if no transceiver is configured in LT or PB class"
+SWS_CANIF_00219,109,"Definition of API function CanIf_CheckWakeup ⌈ Service Name CanIf_CheckWakeup Syntax Std_ReturnType CanIf_CheckWakeup ( EcuM_WakeupSourceType WakeupSource ) Service ID [hex] 0x11 Sync/Async Asynchronous Reentrancy Reentrant Parameters (in) WakeupSource Source device, which initiated the wake up even"
+SWS_CANIF_00178,109,Definition of API function CanIf_CheckValidation ⌈ Service Name CanIf_CheckValidation Syntax Std_ReturnType CanIf_CheckValidation ( EcuM_WakeupSourceType WakeupSource ) ▽ 109 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 △ Service ID [hex] 0x12 S
+SWS_CANIF_00408,110,"⌈Configuration of CanIf_CheckValidation(): If no valida- tion is needed, this API can be omitted by disabling of CanIfPublicWakeupCheck- ValidSupport.⌋ 110 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 8.3.20 CanIf_GetTxConfirmationState"
+SWS_CANIF_00734,111,Definition of API function CanIf_GetTxConfirmationState ⌈ Service Name CanIf_GetTxConfirmationState Syntax CanIf_NotifStatusType CanIf_GetTxConfirmationState ( uint8 ControllerId ) Service ID [hex] 0x19 Sync/Async Synchronous Reentrancy Reentrant (Not for the same controller) Parameters (in) Control
+SWS_CANIF_00736,111,"⌈If parameter ControllerId of CanIf_GetTxConfirma- tionState() has an invalid value, the CanIf shall report development error code CANIF_E_PARAM_CONTROLLERID to the Det_ReportError service of the DET module, when CanIf_GetTxConfirmationState() is called.⌋ Note: The call context of CanIf_GetTxConfirm"
+SWS_CANIF_00738,111,⌈Configuration of CanIf_GetTxConfirmationState(): If BusOff Recovery of CanSm doesn’t need the status of the Tx confirmations (see
+SWS_CANIF_00760,112,Definition of API function CanIf_ClearTrcvWufFlag ⌈ Service Name CanIf_ClearTrcvWufFlag Syntax Std_ReturnType CanIf_ClearTrcvWufFlag ( uint8 TransceiverId ) Service ID [hex] 0x1e Sync/Async Asynchronous Reentrancy Reentrant for different CAN transceivers Parameters (in) TransceiverId Abstract CanIf 
+SWS_CANIF_00766,112,⌈Within CanIf_ClearTrcvWufFlag() the function CanTrcv_ClearTrcvWufFlag() shall be called.⌋
+SWS_CANIF_00769,112,"⌈If parameter TransceiverId of CanIf_ClearTrcvWuf- Flag() has an invalid value, the CanIf shall report development error code CANIF_- E_PARAM_TRCV to the Det_ReportError service of the DET module, when CanIf_ClearTrcvWufFlag() is caled.⌋"
+SWS_CANIF_00771,112,⌈Configuration of CanIf_ClearTrcvWufFlag(): Whether the CanIf supports this function shall be pre compile time configurable On/Off by the configuration parameter CanIfPublicPnSupport and CanIfPublicTrcvP- nEnable.⌋ 112 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface
+SWS_CANIF_00761,113,Definition of API function CanIf_CheckTrcvWakeFlag ⌈ Service Name CanIf_CheckTrcvWakeFlag Syntax Std_ReturnType CanIf_CheckTrcvWakeFlag ( uint8 TransceiverId ) Service ID [hex] 0x1f Sync/Async Asynchronous Reentrancy Reentrant for different CAN transceivers Parameters (in) TransceiverId Abstract Can
+SWS_CANIF_00765,113,⌈Within CanIf_CheckTrcvWakeFlag() the function CanTrcv_CheckWakeFlag() shall be called.⌋
+SWS_CANIF_00770,113,"⌈If parameter TransceiverId of CanIf_CheckTrcvWake- Flag() has an invalid value, the CanIf shall report development error code CANIF_- E_PARAM_TRCV to the Det_ReportError service of the DET module, when CanIf_CheckTrcvWakeFlag() is caled.⌋"
+SWS_CANIF_00813,113,⌈Configuration of CanIf_CheckTrcvWakeFlag(): Whether the CanIf supports this function shall be pre compile time configurable On/Off by the configuration parameter CanIfPublicPnSupport and CanIfPublicTrcvP- nEnable.⌋ 113 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interfac
+SWS_CANIF_00867,114,"Definition of API function CanIf_SetBaudrate ⌈ Service Name CanIf_SetBaudrate Syntax Std_ReturnType CanIf_SetBaudrate ( uint8 ControllerId, uint16 BaudRateConfigID ) Service ID [hex] 0x27 Sync/Async Synchronous Reentrancy Reentrant for different ControllerIds. Non reentrant for the same ControllerId"
+SWS_CANIF_00868,114,"⌈The service CanIf_SetBaudrate() shall call Can_- SetBaudrate(Controller, BaudRateConfigID) for the requested CAN Con- troller.⌋"
+SWS_CANIF_00871,114,"⌈If CanIf supports changing baud rate and thus CanIf_Set- Baudrate(), shall be configurable via CanIfSetBaudrateApi.⌋ 114 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 8.3.24 CanIf_GetControllerRxErrorCounter"
+SWS_CANIF_91003,115,"Definition of API function CanIf_GetControllerRxError Counter ⌈ Service Name CanIf_GetControllerRxErrorCounter Syntax Std_ReturnType CanIf_GetControllerRxErrorCounter ( uint8 ControllerId, uint8* RxErrorCounterPtr ) Service ID [hex] 0x4d Sync/Async Synchronous Reentrancy Non Reentrant for the same C"
+SWS_CANIF_91004,116,"Definition of API function CanIf_GetControllerTxError Counter ⌈ Service Name CanIf_GetControllerTxErrorCounter Syntax Std_ReturnType CanIf_GetControllerTxErrorCounter ( uint8 ControllerId, uint8* TxErrorCounterPtr ) Service ID [hex] 0x4e Sync/Async Synchronous Reentrancy Non Reentrant for the same C"
+SWS_CANIF_91005,117,"Definition of API function CanIf_EnableBusMirroring ⌈ Service Name CanIf_EnableBusMirroring Syntax Std_ReturnType CanIf_EnableBusMirroring ( uint8 ControllerId, boolean MirroringActive ) Service ID [hex] 0x4c Sync/Async Synchronous Reentrancy Reentrant ControllerId Abstracted CanIf ControllerId whic"
+SWS_CANIF_00922,118,"Status: DRAFT ⌈If development error detection is enabled: the function shall check that the service CanIf_Init() was previously called. If the check fails, the function shall raise the development error CANIF_E_UNINIT⌋"
+SWS_CANIF_00923,118,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter Controller for being valid. If the check fails, the function shall raise the development error CANIF_E_PARAM_CONTROLLERID.⌋"
+SWS_CANIF_00924,118,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter timeStampPtr for being valid. If the check fails, the function shall raise the develop- ment error CANIF_E_PARAM_POINTER.⌋ 118 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Inte"
+SWS_CANIF_00925,119,Status: DRAFT ⌈The function shall be pre compile time configurable On/Off by the configuration pa- rameter: CanIfGlobalTimeSupport⌋ 8.3.28 CanIf_EnableEgressTimeStamp
+SWS_CANIF_00926,119,"Status: DRAFT ⌈If development error detection is enabled: the function shall check that the service CanIf_Init() was previously called. If the check fails, the function shall raise the development error CANIF_E_UNINIT⌋"
+SWS_CANIF_00927,119,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter TxPduId for being valid. If the check fails, the function shall raise the development error CANIF_E_PARAM_LPDU.⌋ 119 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTO"
+SWS_CANIF_00928,120,Status: DRAFT ⌈The function shall be pre compile time configurable On/Off by the configuration pa- rameter: CanIfGlobalTimeSupport⌋ 8.3.29 CanIf_GetEgressTimeStamp
+SWS_CANIF_00929,120,"Status: DRAFT ⌈If development error detection is enabled: the function shall check that the service CanIf_Init() was previously called. If the check fails, the function shall raise the development error CANIF_E_UNINIT⌋"
+SWS_CANIF_00930,120,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter TxPduId for being valid. If the check fails, the function shall raise the development error CANIF_E_PARAM_LPDU.⌋ 120 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTO"
+SWS_CANIF_00931,121,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter timeStampPtr for being valid. If the check fails, the function shall raise the develop- ment error CANIF_E_PARAM_POINTER.⌋"
+SWS_CANIF_00932,121,Status: DRAFT ⌈The function shall be pre compile time configurable On/Off by the configuration pa- rameter: CanIfGlobalTimeSupport⌋ 8.3.30 CanIf_GetIngressTimeStamp
+SWS_CANIF_00933,121,"Status: DRAFT ⌈If development error detection is enabled: the function shall check that the service CanIf_Init() was previously called. If the check fails, the function shall raise the development error CANIF_E_UNINIT⌋ 121 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Inter"
+SWS_CANIF_00934,122,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter RxPduId for being valid. If the check fails, the function shall raise the development error CANIF_E_PARAM_LPDU.⌋"
+SWS_CANIF_00935,122,"Status: DRAFT ⌈If development error detection is enabled: the function shall check the parameter timeStampPtr for being valid. If the check fails, the function shall raise the develop- ment error CANIF_E_PARAM_POINTER.⌋"
+SWS_CANIF_00936,122,Status: DRAFT ⌈The function shall be pre compile time configurable On/Off by the configuration pa- rameter: CanIfGlobalTimeSupport⌋ 8.4 Callback notifications This is a list of functions provided for other modules. 8.4.1 CanIf_TriggerTransmit
+SWS_CANIF_00883,122,"Definition of callback function CanIf_TriggerTransmit ⌈ Service Name CanIf_TriggerTransmit Syntax Std_ReturnType CanIf_TriggerTransmit ( PduIdType TxPduId, PduInfoType* PduInfoPtr ) Service ID [hex] 0x41 Sync/Async Synchronous Reentrancy Reentrant for different PduIds. Non reentrant for the same Pdu"
+SWS_CANIF_00884,123,⌈CanIf shall only provide the API function CanIf_Trigger- Transmit() if TriggerTransmit support is enabled (CanIfTriggerTransmitSup- port = TRUE).⌋
+SWS_CANIF_00412,124,"⌈If CanIf was not initialized before calling CanIf_TxConfir- mation(), CanIf shall not call the service LSduR_CanIfTxConfirmation() and shall not set the Tx confirmation status, when CanIf_TxConfirmation() is called.⌋ Note: The call context of CanIf_TxConfirmation() is either on interrupt level (in-"
+SWS_CANIF_00415,125,⌈Within the service CanIf_RxIndication() the CanIf routes this indication to the configured upper layer target service(s).⌋
+SWS_CANIF_00421,126,"⌈If CanIf was not initialized before calling CanIf_RxIndica- tion(), CanIf shall not execute Rx indication handling, when CanIf_RxIndica- tion(), is called.⌋ Note: The call context of CanIf_RxIndication() is either on interrupt level (inter- rupt mode) or on task level (polling mode). 8.4.4 CanIf_XL"
+SWS_CANIF_91015,126,"Definition of API function CanIf_XLRxIndication ⌈ Service Name CanIf_XLRxIndication Syntax void CanIf_XLRxIndication ( const CanXL_HwType* Mailbox, const PduInfoType* PduInfoPtr ) Service ID [hex] 0x55 Sync/Async Synchronous Reentrancy Reentrant Mailbox Identifies the HRH and its corresponding CAN C"
+SWS_CANIF_00218,128,Definition of callback function CanIf_ControllerBusOff ⌈ Service Name CanIf_ControllerBusOff Syntax void CanIf_ControllerBusOff ( uint8 ControllerId ) Service ID [hex] 0x16 Sync/Async Synchronous Reentrancy Reentrant Parameters (in) ControllerId Abstract CanIf ControllerId which is assigned to a CAN
+SWS_CANIF_00431,128,"⌈If CanIf was not initialized before calling CanIf_Con- trollerBusOff(), CanIf shall not execute BusOff notification, when CanIf_Con- trollerBusOff(), is called.⌋ 128 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Note: The call context of CanIf_C"
+SWS_CANIF_00433,129,"⌈Configuration of CanIf_ControllerBusOff(): ID of the CAN Controller is published inside the configuration description of the CanIf (see CanIfCtrlCfg).⌋ Note: This service always has to be available, so there does not exist an appropriate configuration parameter. 8.4.6 CanIf_ConfirmPnAvailability"
+SWS_CANIF_00815,129,"Definition of callback function CanIf_ConfirmPnAvailability ⌈ Service Name CanIf_ConfirmPnAvailability Syntax void CanIf_ConfirmPnAvailability ( uint8 TransceiverId ) Service ID [hex] 0x1a Sync/Async Synchronous Reentrancy Reentrant Parameters (in) TransceiverId Abstract CanIf TransceiverId, which i"
+SWS_CANIF_00753,129,"⌈If CanIf_ConfirmPnAvailability() is called, CanIf calls <User_ConfirmPnAvailability>().⌋ Note: CanIf passes the delivered parameter TransceiverId to the upper layer mod- ule."
+SWS_CANIF_00816,129,"⌈If parameter TransceiverId of CanIf_ConfirmPnAvail- ability() has an invalid value, CanIf shall report development error code CANIF_E_PARAM_TRCV to the Det_ReportError service of the DET module, when CanIf_ConfirmPnAvailability() is called.⌋ 129 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Sp"
+SWS_CANIF_00817,130,"⌈If CanIf was not initialized before calling CanIf_ConfirmP- nAvailability(), CanIf shall not execute notification, when CanIf_ConfirmP- nAvailability() is called.⌋ Note: The call context of CanIf_ConfirmPnAvailability() is either on interrupt level (interrupt mode) or on task level (polling mode)."
+SWS_CANIF_00754,130,⌈Configuration of CanIf_ConfirmPnAvailability(): This function shall be pre compile time configurable ON/OFF by the configuration parameter CanIfPublicPnSupport and CanIfPublicTrcvPnEnable.⌋ 8.4.7 CanIf_ConfirmCtrlPnAvailability
+SWS_CANIF_91016,130,Definition of callback function CanIf_ConfirmCtrlPnAvail- ability Status: DRAFT ⌈ Service Name CanIf_ConfirmCtrlPnAvailability (draft) Syntax void CanIf_ConfirmCtrlPnAvailability ( uint8 ControllerId ) Service ID [hex] 0x56 Sync/Async Synchronous Reentrancy Reentrant Parameters (in) ControllerId Abs
+SWS_CANIF_00963,130,"⌈If CanIf_ConfirmCtrlPnAvailability() is called, CanIf calls <User_ConfirmCtrlPnAvailability>().⌋ Note: CanIf passes the delivered parameter ControllerId to the upper layer mod- ule. 130 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11"
+SWS_CANIF_00964,131,"⌈If parameter ControllerId of CanIf_ConfirmCtrlP- nAvailability() has an invalid value, CanIf shall report development error code CANIF_E_PARAM_CONTROLLERID to the Det_ReportError service of the DET module, when CanIf_ConfirmCtrlPnAvailability() is called.⌋"
+SWS_CANIF_00965,131,"⌈If CanIf was not initialized before calling CanIf_Confirm- CtrlPnAvailability(), CanIf shall not execute notification, when CanIf_Con- firmCtrlPnAvailability() is called.⌋"
+SWS_CANIF_00966,131,⌈Configuration of CanIf_ConfirmCtrlPnAvailability() : This function shall be pre compile time configurable ON/OFF by the configuration parameter CanIfPublicPnSupport and CanIfPublicCtrlPnEnable.⌋ 8.4.8 CanIf_ClearTrcvWufFlagIndication
+SWS_CANIF_00762,131,Definition of callback function CanIf_ClearTrcvWufFlagIn- dication ⌈ Service Name CanIf_ClearTrcvWufFlagIndication Syntax void CanIf_ClearTrcvWufFlagIndication ( uint8 TransceiverId ) Service ID [hex] 0x20 Sync/Async Synchronous Reentrancy Reentrant Parameters (in) TransceiverId Abstract CanIf Trans
+SWS_CANIF_00757,131,"⌈If CanIf_ClearTrcvWufFlagIndication() is called, CanIf calls <User_ClearTrcvWufFlagIndication>().⌋ Note: CanIf passes the delivered parameter TransceiverId to the upper layer mod- ule."
+SWS_CANIF_00805,131,"⌈If parameter TransceiverId of CanIf_ClearTrcvWuf- FlagIndication() has an invalid value, CanIf shall report development error code 131 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 CANIF_E_PARAM_TRCV to the Det_ReportError service of the DET mod"
+SWS_CANIF_00806,132,"⌈If CanIf was not initialized before calling CanIf_ClearTr- cvWufFlagIndication(), CanIf shall not execute notification, when CanIf_- ClearTrcvWufFlagIndication() is called.⌋ Note: The call context of CanIf_ClearTrcvWufFlagIndication() is either on interrupt level (interrupt mode) or on task level ("
+SWS_CANIF_00808,132,⌈Configuration of CanIf_ClearTrcvWufFlagIndication (): This function shall be pre compile time configurable ON/OFF by the configuration parameter CanIfPublicPnSupport and CanIfPublicTrcvPnEnable.⌋ 8.4.9 CanIf_CheckTrcvWakeFlagIndication
+SWS_CANIF_00763,132,Definition of callback function CanIf_CheckTrcvWakeFlag Indication ⌈ Service Name CanIf_CheckTrcvWakeFlagIndication Syntax void CanIf_CheckTrcvWakeFlagIndication ( uint8 TransceiverId ) Service ID [hex] 0x21 Sync/Async Synchronous Reentrancy Reentrant Parameters (in) TransceiverId Abstract CanIf Tra
+SWS_CANIF_00759,132,"⌈If CanIf_CheckTrcvWakeFlagIndication() is called, CanIf calls <User_CheckTrcvWakeFlagIndication>().⌋ Note: CanIf passes the delivered parameter TransceiverId to the upper layer mod- ule. 132 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11"
+SWS_CANIF_00809,133,"⌈If parameter TransceiverId of CanIf_CheckTrcvWake- FlagIndication() has an invalid value, CanIf shall report development error code CANIF_E_PARAM_TRCV to the Det_ReportError service of the DET module, when CanIf_CheckTrcvWakeFlagIndication() is called.⌋"
+SWS_CANIF_00810,133,"⌈If the CanIf was not initialized before calling CanIf_Check- TrcvWakeFlagIndication(), CanIf shall not execute notification, when CanIf_- CheckTrcvWakeFlagIndication() is called.⌋ Note: The call context of CanIf_CheckTrcvWakeFlagIndication() is either on interrupt level (interrupt mode) or on task "
+SWS_CANIF_00812,133,⌈Configuration of CanIf_CheckTrcvWakeFlagIndication (): This function shall be pre compile time configurable ON/OFF by the configuration parameter CanIfPublicPnSupport and CanIfPublicTrcvPnEnable.⌋ 8.4.10 CanIf_ControllerModeIndication
+SWS_CANIF_00699,133,"Definition of callback function CanIf_ControllerModeIndi- cation ⌈ Service Name CanIf_ControllerModeIndication Syntax void CanIf_ControllerModeIndication ( uint8 ControllerId, Can_ControllerStateType ControllerMode ) Service ID [hex] 0x17 Sync/Async Synchronous Reentrancy Reentrant ControllerId Abst"
+SWS_CANIF_00700,134,"⌈If parameter ControllerId of CanIf_ControllerMod- eIndication() has an invalid value, CanIf shall report development error code CANIF_E_PARAM_CONTROLLERID to the Det_ReportError service of the DET module, when CanIf_ControllerModeIndication() is called.⌋"
+SWS_CANIF_00702,134,"⌈If CanIf was not initialized before calling CanIf_Con- trollerModeIndication(), CanIf shall not execute state transition notification, when CanIf_ControllerModeIndication() is called.⌋ Note: The call context of CanIf_ControllerModeIndication() is either on inter- rupt level (interrupt mode) or on t"
+SWS_CANIF_00764,134,"Definition of callback function CanIf_TrcvModeIndication ⌈ Service Name CanIf_TrcvModeIndication Syntax void CanIf_TrcvModeIndication ( uint8 TransceiverId, CanTrcv_TrcvModeType TransceiverMode ) Service ID [hex] 0x22 Sync/Async Synchronous Reentrancy Reentrant TransceiverId Abstract CanIf Transceiv"
+SWS_CANIF_00706,134,"⌈If parameter TransceiverId of CanIf_TrcvModeIndica- tion() has an invalid value, CanIf shall report development error code CANIF_E_- PARAM_TRCV to the Det_ReportError service of the DET module, when CanIf_- TrcvModeIndication() is called.⌋ 134 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Spec"
+SWS_CANIF_00708,135,"⌈If CanIf was not initialized before calling CanIf_TrcvMod- eIndication(), CanIf shall not execute state transition notification, when CanIf_- TrcvModeIndication() is called.⌋ Note: The call context of CanIf_TrcvModeIndication() is either on interrupt level (interrupt mode) or on task level (polling"
+SWS_CANIF_00710,135,⌈Configuration of CanIf_TrcvModeIndication(): ID of the CAN Transceiver is published inside the configuration description of CanIf via pa- rameter CanIfTrcvId.⌋
+SWS_CANIF_00730,135,"⌈Configuration of CanIf_TrcvModeIndication(): If transceivers are not supported (CanIfTrcvDrvCfg is not configured, see CanIfTr- cvDrvCfg), CanIf_TrcvModeIndication() shall not be provided by CanIf.⌋ 8.4.12 CanIf_ControllerErrorStatePassive"
+SWS_CANIF_00040,137,Definition of mandatory interfaces required by module Can If ⌈ API Function Header File Description Can_GetControllerErrorState Can.h This service obtains the error state of the CAN controller. Can_GetControllerRxErrorCounter Can.h Returns the Rx error counter for a CAN controller. This value might 
+SWS_CANIF_00294,138,Definition of optional interfaces requested by module Can If ⌈ API Function Header File Description Can_CheckWakeup Can.h This function checks if a wakeup has occurred for the given controller. Can_SetBaudrate Can.h This service shall set the baud rate configuration of the CAN controller. Depending 
+SWS_CANIF_00532,140,Definition of configurable interface <User_ValidateWakeup Event> ⌈ Service Name <User_ValidateWakeupEvent> Syntax void <User_ValidateWakeupEvent> ( EcuM_WakeupSourceType sources ) Sync/Async Synchronous Reentrancy Non Reentrant (defined within providing upper layer module) Parameters (in) sources Va
+SWS_CANIF_00659,141,"⌈Configuration of <User_ValidateWakeupEvent>(): If no validation is needed, this API can be omitted by disabling CanIfPublicWake- upCheckValidSupport.⌋"
+SWS_CANIF_00456,141,"⌈Configuration of <User_ValidateWakeupEvent>(): The upper layer module which provides this callback service has to be configured by Can- IfDispatchUserValidateWakeupEventUL, but: • If no upper layer modules are configured for wake up notification using <User_- ValidateWakeupEvent>(), no wake up noti"
+SWS_CANIF_00563,141,"⌈Configuration of <User_ValidateWakeupEvent>(): If CanIfDispatchUserValidateWakeupEventUL is set to ECUM, CanIfDis- patchUserValidateWakeupEventName must be EcuM_ValidateWakeu- pEvent.⌋"
+SWS_CANIF_00564,141,⌈Configuration of <User_ValidateWakeupEvent>(): If CanIfDispatchUserValidateWakeupEventUL is set to CDD the name of the API has to be configured via parameter CanIfDispatchUserValidateWakeupEvent- Name.⌋ 8.6.3.2 <User_ControllerBusOff>
+SWS_CANIF_00450,142,⌈Configuration of <User_ControllerBusOff>(): The upper layer module which provides this callback service has to be configured by CanIfDis- patchUserCtrlBusOffUL.⌋
+SWS_CANIF_00558,142,⌈Configuration of <User_ControllerBusOff>(): The name of the API <User_ControllerBusOff>() which will be called by CanIf shall be configured for CanIf by parameter CanIfDispatchUserCtrlBusOffName.⌋
+SWS_CANIF_00524,142,"⌈Configuration of <User_ControllerBusOff>(): At least one upper layer module and hence an API of <User_ControllerBusOff>() has mandatorily to be configured, which CanIf can call in case of an occurred call of CanIf_ControllerBusOff().⌋ 142 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specifica"
+SWS_CANIF_00821,143,Definition of configurable interface <User_ConfirmPnAvail- ability> ⌈ Service Name <User_ConfirmPnAvailability> Syntax void <User_ConfirmPnAvailability> ( uint8 TransceiverId ) Sync/Async Synchronous Reentrancy Non Reentrant (defined within providing upper layer module) Parameters (in) TransceiverId
+SWS_CANIF_00823,143,"⌈Configuration of <User_ConfirmPnAvailability>(): The upper layer module, which is called (see"
+SWS_CANIF_00824,143,⌈Configuration of <User_ConfirmPnAvailability>() : The name of <User_ConfirmPnAvailability>() shall be configurable 143 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 by CanIfDispatchUserConfirmPnAvailabilityName if CanIfPublicPnSup- port equals T
+SWS_CANIF_00825,144,"⌈Configuration of <User_ConfirmPnAvailability>(): It shall be configurable by CanIfPublicPnSupport and CanIfPublicTrcvPnEn- able, if CanIf supports this service (False: not supported, True: supported)⌋"
+SWS_CANIF_00826,144,"⌈Configuration of <User_ConfirmPnAvailability>(): If CanIfDispatchUserConfirmPnAvailabilityUL is set to CAN_SM, CanIfDis- patchUserConfirmPnAvailabilityName must be CanSM_ConfirmPnAvail- ability.⌋"
+SWS_CANIF_00827,144,"⌈Configuration of <User_ConfirmPnAvailability>(): If CanIfDispatchUserConfirmPnAvailabilityUL is set to CDD, the name of the service has to be configurable via parameter CanIfDispatchUserConfirmP- nAvailabilityName.⌋ 8.6.3.4 <User_ConfirmCtrlPnAvailability>"
+SWS_CANIF_91017,144,Definition of configurable interface <User_ConfirmCtrlPn Availability> Status: DRAFT ⌈ Service Name <User_ConfirmCtrlPnAvailability> (draft) Syntax void <User_ConfirmCtrlPnAvailability> ( uint8 ControllerId ) Sync/Async Synchronous Reentrancy Non Reentrant (defined within providing upper layer modul
+SWS_CANIF_00958,145,"⌈Configuration of <User_ConfirmCtrlPnAvailability> (): The upper layer module, which is called (see"
+SWS_CANIF_00959,145,⌈Configuration of <User_ConfirmCtrlPnAvailability> (): The name of <User_ConfirmCtrlPnAvailability>() shall be configurable by CanIfDispatchUserConfirmCtrlPnAvailabilityName if CanIfPublicP- nSupport equals True and CanIfPublicCtrlPnEnable equals True.⌋
+SWS_CANIF_00960,145,"⌈Configuration of <User_ConfirmCtrlPnAvailability> (): It shall be configurable by CanIfPublicPnSupport and CanIfPublicCtrlP- nEnable, if CanIf supports this service (False: not supported, True: supported)⌋"
+SWS_CANIF_00961,145,"⌈Configuration of <User_ConfirmCtrlPnAvailability> (): If CanIfDispatchUserConfirmCtrlPnAvailabilityUL is set to CAN_SM, CanIfDispatchUserConfirmCtrlPnAvailabilityName must be CanSM_Con- firmCtrlPnAvailability.⌋"
+SWS_CANIF_00962,145,"⌈Configuration of <User_ConfirmCtrlPnAvailability> (): If CanIfDispatchUserConfirmCtrlPnAvailabilityUL is set to CDD, the name of the service has to be configurable via parameter CanIfDispatchUserCon- firmCtrlPnAvailabilityName.⌋ 8.6.3.5 <User_ClearTrcvWufFlagIndication>"
+SWS_CANIF_00788,145,"Definition of configurable interface <User_ClearTrcvWuf FlagIndication> ⌈ Service Name <User_ClearTrcvWufFlagIndication> Syntax void <User_ClearTrcvWufFlagIndication> ( uint8 TransceiverId ) Sync/Async Synchronous Reentrancy Non Reentrant Parameters (in) TransceiverId Abstracted CanIf TransceiverId,"
+SWS_CANIF_00794,146,"⌈Configuration of <User_ClearTrcvWufFlagIndication> (): The upper layer module, which is called (see"
+SWS_CANIF_00795,146,⌈Configuration of <User_ClearTrcvWufFlagIndication> (): The name of <User_ClearTrcvWufFlagIndication>() shall be config- urable by CanIfDispatchUserClearTrcvWufFlagIndicationName if CanIf- PublicPnSupport equals True and CanIfPublicTrcvPnEnable equals True.⌋
+SWS_CANIF_00796,146,"⌈Configuration of <User_ClearTrcvWufFlagIndication> (): It shall be configurable by CanIfPublicPnSupport and CanIfPublicTrcvP- nEnable, if CanIf supports this service (False: not supported, True: supported)⌋"
+SWS_CANIF_00797,146,"⌈Configuration of <User_ClearTrcvWufFlagIndication> (): If CanIfDispatchUserClearTrcvWufFlagIndicationUL is set to CAN_SM, CanIfDispatchUserClearTrcvWufFlagIndicationName must be CanSM_- ClearTrcvWufFlagIndication.⌋"
+SWS_CANIF_00798,146,"⌈Configuration of <User_ClearTrcvWufFlagIndication> (): If CanIfDispatchUserClearTrcvWufFlagIndicationUL is set to CDD, the name of the service has to be configurable via parameter CanIfDispatchUser- ClearTrcvWufFlagIndicationName.⌋ 146 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specificatio"
+SWS_CANIF_00814,147,Definition of configurable interface <User_CheckTrcvWake FlagIndication> ⌈ Service Name <User_CheckTrcvWakeFlagIndication> Syntax void <User_CheckTrcvWakeFlagIndication> ( uint8 TransceiverId ) Sync/Async Synchronous Reentrancy Non Reentrant Parameters (in) TransceiverId Abstracted CanIf Transceiver
+SWS_CANIF_00800,147,"⌈Configuration of <User_CheckTrcvWakeFlagIndica- tion>(): The upper layer module, which is called (see"
+SWS_CANIF_00801,147,⌈Configuration of <User_CheckTrcvWakeFlagIndica- tion>(): The name of <User_CheckTrcvWakeFlagIndication>() shall be configurable by CanIfDispatchUserCheckTrcvWakeFlagIndicationName if CanIfPublicPnSupport equals True and CanIfPublicTrcvPnEnable equals True.⌋
+SWS_CANIF_00802,147,"⌈Configuration of <User_CheckTrcvWakeFlagIndica- tion>(): It shall be configurable by CanIfPublicPnSupport and CanIfPublic- TrcvPnEnable, if CanIf supports this service (False: not supported, True: sup- ported)⌋ 147 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AU"
+SWS_CANIF_00803,148,"⌈Configuration of <User_CheckTrcvWakeFlagIndica- tion>(): If CanIfDispatchUserCheckTrcvWakeFlagIndicationUL is set to CAN_SM, CanIfDispatchUserCheckTrcvWakeFlagIndicationName must be CanSM_CheckTransceiverWakeFlagIndication.⌋"
+SWS_CANIF_00804,148,"⌈Configuration of <User_CheckTrcvWakeFlagIndica- tion>(): If CanIfDispatchUserCheckTrcvWakeFlagIndicationUL is set to CDD, the name of the service has to be configurable via parameter CanIfDis- patchUserCheckTrcvWakeFlagIndicationName.⌋ 8.6.3.7 <User_ControllerModeIndication>"
+SWS_CANIF_00687,148,"Definition of configurable interface <User_ControllerMode Indication> ⌈ Service Name <User_ControllerModeIndication> Syntax void <User_ControllerModeIndication> ( uint8 ControllerId, Can_ControllerStateType ControllerMode ) Sync/Async Synchronous Reentrancy Non Reentrant ControllerId Abstracted CanI"
+SWS_CANIF_00689,149,⌈Configuration of <User_ControllerModeIndication>() : The upper layer module which provides this callback service has to be configured by CanIfDispatchUserCtrlModeIndicationUL.⌋
+SWS_CANIF_00690,149,⌈Configuration of <User_ControllerModeIndication>() : The name of <User_ControllerModeIndication>() which is called by CanIf shall be configured for CanIf by parameter CanIfDispatchUserCtrlModeIndi- cationName. This is only necessary if state transition notifications are configured via CanIfDispatch
+SWS_CANIF_00693,149,"Definition of configurable interface <User_TrcvModeIndica- tion> ⌈ Service Name <User_TrcvModeIndication> Syntax void <User_TrcvModeIndication> ( uint8 TransceiverId, CanTrcv_TrcvModeType TransceiverMode ) Sync/Async Synchronous Reentrancy Non Reentrant TransceiverId Abstracted CanIf TransceiverId w"
+SWS_CANIF_00694,150,"⌈Caveats of <User_TrcvModeIndication>(): • The CanTrcv must be initialized after Power ON. • The call context is either on task level (polling mode). • This callback service is in general re-entrant for multiple CAN Transceiver us- age, but not for the same CAN Transceiver. ⌋"
+SWS_CANIF_00695,150,"⌈Configuration of <User_TrcvModeIndication>(): The upper layer module which provides this callback service has to be configured by Can- IfDispatchUserTrcvModeIndicationUL, but: • If no upper layer modules are configured for transceiver mode indications using <User_TrcvModeIndication>(), no transceiv"
+SWS_CANIF_00696,151,⌈Configuration of <User_TrcvModeIndication>(): The name of <User_TrcvModeIndication>() which will be called by CanIf shall be configured for CanIf by parameter CanIfDispatchUserTrcvModeIndication- Name. This is only necessary if state transition notifications are configured via Can- IfDispatchUserTr
+ECUC_CanIf_00244,172,"Definition of EcucModuleDef CanIf ⌈ Module Name CanIf Description This container includes all necessary configuration sub-containers according the CAN Interface configuration structure. Post-Build Variant Support true Supported Config Variants VARIANT-LINK-TIME, VARIANT-POST-BUILD, VARIANT-PRE-COMPI"
+ECUC_CanIf_00245,174,Definition of EcucParamConfContainerDef CanIfPrivateCfg ⌈ Container Name CanIfPrivateCfg Parent Container CanIf Description This container contains the private configuration (parameters) of the CAN Interface. Configuration Parameters Included Parameters Parameter Name Multiplicity ECUC ID CanIfFixed
+ECUC_CanIf_00827,174,CanIfPrivateDataLengthCheck 1
+ECUC_CanIf_00617,174,CanIfPrivateSoftwareFilterType 1
+ECUC_CanIf_00619,174,CanIfSupportTTCAN 1
+ECUC_CanIf_00675,174,"Included Containers Container Name Multiplicity Scope / Dependency CanIfTTGeneral 0..1 CanIfTTGeneral is specified in the SWS TTCAN Interface and defines if and in which way TTCAN is supported. This container is only included and valid if TTCAN is supported by the controller, enabled (see CanIfSuppo"
+ECUC_CanIf_00246,177,Definition of EcucParamConfContainerDef CanIfPublicCfg ⌈ Container Name CanIfPublicCfg Parent Container CanIf Description This container contains the public configuration (parameters) of the CAN Interface. Configuration Parameters Included Parameters Parameter Name Multiplicity ECUC ID CanIfBusMirro
+ECUC_CanIf_00847,177,CanIfDevErrorDetect 1
+ECUC_CanIf_00614,177,CanIfEnableSecurityEventReporting 1
+ECUC_CanIf_00848,177,CanIfGlobalTimeSupport 1
+ECUC_CanIf_00854,177,CanIfMetaDataSupport 0..1
+ECUC_CanIf_00824,177,CanIfPublicCddHeaderFile 0..*
+ECUC_CanIf_00671,177,CanIfPublicCtrlPnEnable 1
+ECUC_CanIf_00866,177,CanIfPublicHandleTypeEnum 1
+ECUC_CanIf_00742,177,CanIfPublicMultipleDrvSupport 1
+ECUC_CanIf_00612,177,CanIfPublicPnSupport 1
+ECUC_CanIf_00772,177,CanIfPublicReadRxPduDataApi 1
+ECUC_CanIf_00607,177,CanIfPublicReadRxPduNotifyStatusApi 1
+ECUC_CanIf_00608,177,CanIfPublicReadTxPduNotifyStatusApi 1
+ECUC_CanIf_00609,177,CanIfPublicSetDynamicTxIdApi 1
+ECUC_CanIf_00610,177,CanIfPublicTrcvPnEnable 1
+ECUC_CanIf_00865,177,CanIfPublicTxBuffering 1
+ECUC_CanIf_00618,177,CanIfPublicTxConfirmPollingSupport 1
+ECUC_CanIf_00733,177,CanIfPublicWakeupCheckValidByNM 0..1
+ECUC_CanIf_00741,177,CanIfPublicWakeupCheckValidSupport 1
+ECUC_CanIf_00611,177,CanIfSetBaudrateApi 0..1
+ECUC_CanIf_00838,177,CanIfTriggerTransmitSupport 1
+ECUC_CanIf_00844,177,CanIfTxOfflineActiveSupport 1
+ECUC_CanIf_00837,177,CanIfVersionInfoApi 1
+ECUC_CanIf_00613,177,CanIfWakeupSupport 1
+ECUC_CanIf_00843,177,Included Containers Container Name Multiplicity Scope / Dependency CanIfSecurityEventRefs 0..1 Container for the references to IdsMEvent elements representing the security events that the CanIf module shall report to the IdsM in case the coresponding security related event occurs (and if CanIfEnable
+ECUC_CanIf_00247,189,Definition of EcucParamConfContainerDef CanIfInitCfg ⌈ Container Name CanIfInitCfg Parent Container CanIf Description This container contains the init parameters of the CAN Interface. Configuration Parameters Included Parameters Parameter Name Multiplicity ECUC ID CanIfInitCfgSet 1
+ECUC_CanIf_00623,189,CanIfMaxBufferSize 0..1
+ECUC_CanIf_00828,189,CanIfMaxRxPduCfg 0..1
+ECUC_CanIf_00830,189,CanIfMaxTxPduCfg 0..1
+ECUC_CanIf_00829,189,"Included Containers Container Name Multiplicity Scope / Dependency CanIfBufferCfg 0..* This container contains the Txbuffer configuration. Multiple buffers with different sizes could be configured. If CanIfBuffer Size (ECUC_CanIf_00834) equals 0, the CanIf Tx L-PDU only refers via this CanIfBufferCf"
+ECUC_CanIf_00248,193,"Definition of EcucParamConfContainerDef CanIfTxPduCfg ⌈ Container Name CanIfTxPduCfg Parent Container CanIfInitCfg Description This container contains the configuration (parameters) of a transmit CAN L-PDU. It has to be configured as often as a transmit CAN L-PDU is needed. The SHORT-NAME of ""CanIfT"
+ECUC_CanIf_00592,193,CanIfTxPduCanIdMask 0..1
+ECUC_CanIf_00823,193,CanIfTxPduCanIdType 0..1
+ECUC_CanIf_00590,193,CanIfTxPduId 1
+ECUC_CanIf_00591,193,CanIfTxPduPnFilterPdu 0..1
+ECUC_CanIf_00773,193,CanIfTxPduReadNotifyStatus 1
+ECUC_CanIf_00589,193,CanIfTxPduTriggerTransmit 0..1
+ECUC_CanIf_00840,193,CanIfTxPduTruncation 1
+ECUC_CanIf_00845,193,CanIfTxPduType 1
+ECUC_CanIf_00593,193,CanIfTxPduBufferRef 1
+ECUC_CanIf_00831,193,CanIfTxPduRef 1
+ECUC_CanIf_00603,193,"Included Containers Container Name Multiplicity Scope / Dependency CanIfTTTxFrameTriggering 0..1 CanIfTTTxFrameTriggering is specified in the SWS TTCAN Interface and defines Frame trigger for TTCAN transmission. This container is only included and valid if TTCAN is supported by the controller, enabl"
+ECUC_CanIf_00855,199,Definition of EcucParamConfContainerDef CanIfTxPduXL- Params ⌈ 199 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Container Name CanIfTxPduXLParams Parent Container CanIfTxPduCfg Description CAN XL parameters. Identifies the CanIfTxPduCfg as CAN X
+ECUC_CanIf_00859,200,CanIfXLPriorityId 0..1
+ECUC_CanIf_00856,200,CanIfXLSduType 0..1
+ECUC_CanIf_00858,200,CanIfXLVcid 0..1
+ECUC_CanIf_00857,200,No Included Containers ⌋ For parameter table
+ECUC_CanIf_00249,201,"Definition of EcucParamConfContainerDef CanIfRxPduCfg ⌈ Container Name CanIfRxPduCfg Parent Container CanIfInitCfg Description This container contains the configuration (parameters) of each receive CAN L-PDU. The SHORT-NAME of ""CanIfRxPduConfig"" container itself represents the symolic name of Receiv"
+ECUC_CanIf_00598,202,CanIfRxPduCanIdMask 0..1
+ECUC_CanIf_00822,202,CanIfRxPduCanIdType 0..1
+ECUC_CanIf_00596,202,CanIfRxPduDataLength 1
+ECUC_CanIf_00599,202,CanIfRxPduDataLengthCheck 1
+ECUC_CanIf_00846,202,CanIfRxPduId 1
+ECUC_CanIf_00597,202,CanIfRxPduReadData 1
+ECUC_CanIf_00600,202,CanIfRxPduReadNotifyStatus 1
+ECUC_CanIf_00595,202,CanIfRxPduHrhIdRef 1
+ECUC_CanIf_00602,202,CanIfRxPduRef 1
+ECUC_CanIf_00601,202,Included Containers Container Name Multiplicity Scope / Dependency CanIfRxPduCanIdRange 0..1 Optional container that allows to map a range of CAN Ids to one PduId. CanIfRxPduXLParams 0..1 CAN XL parameters. Identifies the CanIfRxPduCfg as CAN XL PDU. CanIfTTRxFrameTriggering 0..1 CanIfTTRxFrameTrigg
+ECUC_CanIf_00860,207,Definition of EcucParamConfContainerDef CanIfRxPduXL- Params ⌈ 207 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Container Name CanIfRxPduXLParams Parent Container CanIfRxPduCfg Description CAN XL parameters. Identifies the CanIfRxPduCfg as CAN X
+ECUC_CanIf_00743,210,Definition of EcucParamConfContainerDef CanIfRxPduCan IdRange ⌈ 210 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Container Name CanIfRxPduCanIdRange Parent Container CanIfRxPduCfg Description Optional container that allows to map a range of CAN 
+ECUC_CanIf_00745,211,CanIfRxPduCanIdRangeUpperCanId 1
+ECUC_CanIf_00744,211,No Included Containers ⌋
+ECUC_CanIf_00250,212,Definition of EcucParamConfContainerDef CanIfDispatch Cfg ⌈ Container Name CanIfDispatchCfg Parent Container CanIf Description Callback functions provided by upper layer modules of the CanIf. The callback functions defined in this container are common to all configured CAN Driver / CAN Transceiver D
+ECUC_CanIf_00791,212,CanIfDispatchUserCheckTrcvWakeFlagIndicationUL 0..1
+ECUC_CanIf_00792,212,CanIfDispatchUserClearTrcvWufFlagIndicationName 0..1
+ECUC_CanIf_00789,212,CanIfDispatchUserClearTrcvWufFlagIndicationUL 0..1
+ECUC_CanIf_00790,212,CanIfDispatchUserConfirmCtrlPnAvailabilityName 0..1
+ECUC_CanIf_00867,212,CanIfDispatchUserConfirmCtrlPnAvailabilityUL 0..1
+ECUC_CanIf_00868,212,CanIfDispatchUserConfirmPnAvailabilityName 0..1
+ECUC_CanIf_00819,212,CanIfDispatchUserConfirmPnAvailabilityUL 0..1
+ECUC_CanIf_00820,212,CanIfDispatchUserCtrlBusOffName 0..1
+ECUC_CanIf_00525,212,CanIfDispatchUserCtrlBusOffUL 1
+ECUC_CanIf_00547,212,CanIfDispatchUserCtrlModeIndicationName 0..1
+ECUC_CanIf_00683,212,CanIfDispatchUserCtrlModeIndicationUL 1
+ECUC_CanIf_00684,212,CanIfDispatchUserTrcvModeIndicationName 0..1
+ECUC_CanIf_00685,212,CanIfDispatchUserTrcvModeIndicationUL 0..1
+ECUC_CanIf_00686,212,CanIfDispatchUserValidateWakeupEventName 0..1
+ECUC_CanIf_00531,212,CanIfDispatchUserValidateWakeupEventUL 0..1
+ECUC_CanIf_00549,212,No Included Containers ⌋ 212 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11
+ECUC_CanIf_00546,224,Definition of EcucParamConfContainerDef CanIfCtrlCfg ⌈ Container Name CanIfCtrlCfg Parent Container CanIfCtrlDrvCfg Description This container contains the configuration (parameters) of an adressed CAN controller by an underlying CAN Driver module. This container is configurable per CAN controller. 
+ECUC_CanIf_00647,224,CanIfCtrlWakeupSupport 1
+ECUC_CanIf_00637,224,CanIfCtrlCanCtrlRef 1
+ECUC_CanIf_00636,224,No Included Containers ⌋
+ECUC_CanIf_00253,226,Definition of EcucParamConfContainerDef CanIfCtrlDrvCfg ⌈ Container Name CanIfCtrlDrvCfg Parent Container CanIf Description Configuration parameters for all the underlying CAN Driver modules are aggregated under this container. For each CAN Driver module a seperate instance of this container has to 
+ECUC_CanIf_00642,226,CanIfCtrlDrvNameRef 1
+ECUC_CanIf_00638,226,226 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Included Containers Container Name Multiplicity Scope / Dependency CanIfCtrlCfg 1..* This container contains the configuration (parameters) of an adressed CAN controller by an underlying CAN Drive
+ECUC_CanIf_00273,228,Definition of EcucParamConfContainerDef CanIfTrcvDrv Cfg ⌈ Container Name CanIfTrcvDrvCfg Parent Container CanIf Description This container contains the configuration (parameters) of all addressed CAN transceivers by each underlying CAN Transceiver Driver module. For each CAN transceiver Driver a se
+ECUC_CanIf_00587,229,Definition of EcucParamConfContainerDef CanIfTrcvCfg ⌈ Container Name CanIfTrcvCfg Parent Container CanIfTrcvDrvCfg Description This container contains the configuration (parameters) of one addressed CAN transceiver by the underlying CAN Transceiver Driver module. For each CAN transceiver a seperate
+ECUC_CanIf_00654,229,CanIfTrcvWakeupSupport 1
+ECUC_CanIf_00606,229,CanIfTrcvCanTrcvRef 1
+ECUC_CanIf_00605,229,No Included Containers ⌋ 229 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11
+ECUC_CanIf_00257,231,Definition of EcucParamConfContainerDef CanIfInitHohCfg ⌈ 231 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Container Name CanIfInitHohCfg Parent Container CanIfInitCfg Description This container contains the references to the configuration setup
+ECUC_CanIf_00258,232,Definition of EcucParamConfContainerDef CanIfHthCfg ⌈ 232 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 Container Name CanIfHthCfg Parent Container CanIfInitHohCfg Description This container contains parameters related to each HTH. Post-Build Var
+ECUC_CanIf_00625,233,CanIfHthIdSymRef 1
+ECUC_CanIf_00627,233,No Included Containers ⌋
+ECUC_CanIf_00259,234,Definition of EcucParamConfContainerDef CanIfHrhCfg ⌈ Container Name CanIfHrhCfg Parent Container CanIfInitHohCfg Description This container contains configuration parameters for each hardware receive object (HRH). Post-Build Variant Multiplicity true Pre-compile time X VARIANT-PRE-COMPILE Link time
+ECUC_CanIf_00632,235,CanIfHrhCanCtrlIdRef 1
+ECUC_CanIf_00631,235,CanIfHrhIdSymRef 1
+ECUC_CanIf_00634,235,Included Containers Container Name Multiplicity Scope / Dependency CanIfHrhRangeCfg 0..* Defines the parameters required for configurating multiple CANID ranges for a given same HRH. ⌋
+ECUC_CanIf_00628,237,Definition of EcucParamConfContainerDef CanIfHrhRange Cfg ⌈ Container Name CanIfHrhRangeCfg Parent Container CanIfHrhCfg Description Defines the parameters required for configurating multiple CANID ranges for a given same HRH. Post-Build Variant Multiplicity true Pre-compile time X VARIANT-PRE-COMPI
+ECUC_CanIf_00825,237,CanIfHrhRangeMask 0..1
+ECUC_CanIf_00826,237,CanIfHrhRangeRxPduLowerCanId 0..1
+ECUC_CanIf_00629,237,CanIfHrhRangeRxPduRangeCanIdType 1
+ECUC_CanIf_00644,237,CanIfHrhRangeRxPduUpperCanId 0..1
+ECUC_CanIf_00630,237,No Included Containers ⌋
+ECUC_CanIf_00832,240,"Definition of EcucParamConfContainerDef CanIfBufferCfg ⌈ Container Name CanIfBufferCfg Parent Container CanIfInitCfg Description This container contains the Txbuffer configuration. Multiple buffers with different sizes could be configured. If CanIfBufferSize (ECUC_CanIf_00834) equals 0, the CanIf Tx"
+ECUC_CanIf_00834,240,CanIfBufferHthRef 1
+ECUC_CanIf_00833,240,240 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 No Included Containers ⌋
+ECUC_CanIf_00849,242,Definition of EcucParamConfContainerDef CanIfSecurity EventRefs Status: DRAFT ⌈ Container Name CanIfSecurityEventRefs Parent Container CanIfPublicCfg Description Container for the references to IdsMEvent elements representing the security events that the CanIf module shall report to the IdsM in case
+ECUC_CanIf_00853,242,SEV_CAN_ERRORSTATE_PASSIVE 0..1
+ECUC_CanIf_00852,242,SEV_CAN_RX_ERROR_DETECTED 0..1
+ECUC_CanIf_00851,242,SEV_CAN_TX_ERROR_DETECTED 0..1
+ECUC_CanIf_00850,242,No Included Containers ⌋ 242 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11
+SWS_CANIF_00011,250,Definition of configurable interface <User_TxConfirmation>
+SWS_CANIF_00012,250,Definition of configurable interface <User_RxIndication>
+ECUC_CanIf_00527,254,Definition of EcucEnumerationParamDef CanIfTxPduUserTxConfirmationUL
+ECUC_CanIf_00528,254,Definition of EcucFunctionNameDef CanIfTxPduUserTxConfirmationName
+ECUC_CanIf_00529,254,Definition of EcucEnumerationParamDef CanIfRxPduUserRxIndicationUL
+ECUC_CanIf_00530,254,Definition of EcucFunctionNameDef CanIfRxPduUserRxIndicationName
+ECUC_CanIf_00842,254,Definition of EcucFunctionNameDef CanIfTxPduUserTriggerTransmitName
+SWS_CANIF_00135,254,
+SWS_CANIF_00414,254,
+SWS_CANIF_00423,254,
+SWS_CANIF_00438,254,
+SWS_CANIF_00439,254,
+SWS_CANIF_00441,254,
+SWS_CANIF_00442,254,▽ 254 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface Specification of CAN Interface AUTOSAR CP R24-11 △ Number Heading
+SWS_CANIF_00445,255,
+SWS_CANIF_00448,255,
+SWS_CANIF_00542,255,
+SWS_CANIF_00543,255,
+SWS_CANIF_00544,255,
+SWS_CANIF_00550,255,
+SWS_CANIF_00551,255,
+SWS_CANIF_00552,255,
+SWS_CANIF_00554,255,
+SWS_CANIF_00555,255,
+SWS_CANIF_00556,255,
+SWS_CANIF_00557,255,
+SWS_CANIF_00858,255,
+SWS_CANIF_00859,255,
+SWS_CANIF_00879,255,
+SWS_CANIF_00880,255,
+SWS_CANIF_00886,255,Definition of configurable interface <User_TriggerTransmit>
+SWS_CANIF_00888,255,
+SWS_CANIF_00889,255,
+SWS_CANIF_00890,255,
+SWS_CANIF_00891,255,Table B.5: Deleted Specification Items in R24-11 B.2.4 Added Constraints in R24-11 none B.2.5 Changed Constraints in R24-11 none B.2.6 Deleted Constraints in R24-11 none 255 of 255 Document ID 12: AUTOSAR_CP_SWS_CANInterface
