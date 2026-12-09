@@ -1,0 +1,172 @@
+# AutosarRag
+
+A small, fully local retrieval-augmented generation (RAG) pipeline for asking questions about AUTOSAR specifications. It reads a spec PDF (built and tested on the AUTOSAR Classic Platform **SWS CAN Interface**), stores it in a local Qdrant vector store, retrieves the most relevant requirements for a question, and asks a local LLM through Ollama for an answer that cites the requirement IDs it relies on. If the retrieved parts of the spec don't support an answer, it says "I don't know" instead of guessing.
+
+Everything runs on your machine: no cloud APIs, no API keys.
+
+The repository is organised as a series of stages, each one an improvement over the last, with an evaluation script and saved results so the effect of each change can be measured.
+
+## How it works
+
+```
+spec PDF ──► ingest_structured.py ──► Qdrant (./qdrant_data)
+                                          │
+question ──► retrieve.py ─────────────────┘
+               dense (bge-small) + BM25  →  Reciprocal Rank Fusion  →  optional cross-encoder rerank
+                     │
+                     ▼
+             answer.py  →  Ollama (llama3.1:8b)  →  JSON claims with numbered citations
+                     │
+                     ▼
+             quote check: every claim must quote its cited excerpt verbatim, or it is dropped
+```
+
+| Stage | What changes | File |
+|---|---|---|
+| 1. Naive ingest | Fixed-size 1,500-character windows with 200 characters of overlap | `ingest.py` |
+| 3. Structure-aware ingest | One chunk per requirement (`[SWS_…]`, `[ECUC_…]`) with its section heading attached; text between requirements becomes "prose" chunks; page headers and footers removed; hyphenated line breaks rejoined | `ingest_structured.py` |
+| 4. Hybrid retrieval | Dense search (embeddings in Qdrant) plus BM25 keyword search, fused with Reciprocal Rank Fusion. Dense handles meaning; BM25 handles exact tokens like `SWS_CANIF_00837` or `CANIF_E_UNINIT` | `retrieve.py` |
+| 5. Reranking | Optional cross-encoder re-scores the top 30 candidates and keeps the best k | `retrieve.py` |
+| 6. Grounded answers | Excerpts are numbered `[1]..[k]` so the model can't invent requirement IDs; Ollama enforces a JSON schema; each claim must carry a verbatim quote that the code checks against the cited excerpt; nothing left means "I don't know" | `answer.py` |
+
+Stage 2 was an evaluation-only step (building the test set), so it has no script of its own.
+
+## Requirements
+
+- Python 3.10 or newer
+- [Ollama](https://ollama.com) running locally, with a model pulled (default `llama3.1:8b`)
+- The AUTOSAR spec PDF. It is not included in this repository; download it from [autosar.org](https://www.autosar.org/standards). The pipeline was developed against `AUTOSAR_CP_SWS_CANInterface.pdf`.
+
+The embedding model (`BAAI/bge-small-en-v1.5`) and reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`) are downloaded from Hugging Face automatically on first use.
+
+## Setup
+
+```bash
+git clone https://github.com/mustafaahmedhussien/AutosarRag.git
+cd AutosarRag
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+ollama pull llama3.1:8b
+```
+
+Put the spec PDF in the project folder, then build the vector store:
+
+```bash
+# Optional: preview a few chunks without storing anything
+python ingest_structured.py AUTOSAR_CP_SWS_CANInterface.pdf --preview 5
+
+# Build ./qdrant_data (wipes any previous store first)
+python ingest_structured.py AUTOSAR_CP_SWS_CANInterface.pdf
+```
+
+Use `--module` to change the module name written into each chunk header if you ingest a spec other than CanIf (default `CanIf`).
+
+## Asking questions
+
+```bash
+python ask.py "What does CanIf_SetBaudrate call?"
+python ask.py --rerank --show-chunks "What happens if the transmit buffer is full?"
+python ask.py --mode dense "When does CanIf go offline?"
+```
+
+| Option | Meaning |
+|---|---|
+| `--mode dense\|bm25\|hybrid` | Retrieval method (default `hybrid`) |
+| `--rerank` | Rerank 30 candidates with the cross-encoder |
+| `--show-chunks` | Print the first 400 characters of each retrieved chunk |
+
+The output lists the retrieved chunks (page, score, requirement ID), followed by the answer with each claim's citation and supporting quote.
+
+To use a different Ollama model, set `LLM_MODEL`:
+
+```bash
+LLM_MODEL=qwen2.5:7b python ask.py "..."
+```
+
+## Evaluation
+
+`testset.jsonl` holds 30 hand-written questions about the CAN Interface spec: 26 answerable ones (behaviour, exact-term and multi-requirement questions), each tagged with the requirement IDs that answer it, and 4 negative questions the spec does not answer.
+
+```bash
+python evaluate.py                                  # retrieval only, fast, no LLM
+python evaluate.py --rerank                         # add the cross-encoder
+python evaluate.py --rerank --answers               # also score LLM answers (slow)
+python evaluate.py --rerank --answers --label stage6-cited   # save results as JSON
+```
+
+Metrics:
+
+- **hit@1 / hit@5**: the expected requirement is the top chunk / in the top 5
+- **MRR**: mean reciprocal rank of the first correct chunk
+- **cited**: a surviving claim cites an expected requirement ID
+- **false refusals**: an answerable question got "I don't know"
+- **refused**: a negative question correctly got "I don't know"
+- **bad citations / quote failures**: citations to non-existent excerpts, and claims dropped because their quote wasn't found in the cited excerpt
+
+With `--rerank`, it also prints the top reranker score for answerable versus negative questions, which you can use to calibrate `MIN_RERANK_SCORE` in `answer.py` (unset by default, so the retrieval gate is off).
+
+Note: `--label` currently saves to `resultsllama3.1_8b/<label>.json`, not `results/` as the script's usage text says.
+
+### Results so far
+
+Measured on the 26 answerable questions (negatives were refused 100% of the time in every run that scored answers).
+
+| Run | hit@1 | hit@5 | MRR | cited | false refusals |
+|---|---|---|---|---|---|
+| Stage 1, naive chunks | 27% | 62% | 0.42 | 15% | |
+| Stage 3, structured chunks (dense) | 42% | 69% | 0.52 | 38% | |
+| Stage 4, BM25 only | 38% | 58% | 0.46 | | |
+| Stage 4, hybrid | 50% | 77% | 0.59 | | |
+| Stage 5, hybrid + rerank | 50% | 85% | 0.63 | | |
+| Stage 6, hybrid + rerank + cited answers | 50% | 73% | 0.60 | 42% | 35% |
+| Stage 6, llama3.1:8b | 50% | 69% | 0.59 | 46% | 12% |
+
+Files are in `results/` and `resultsllama3.1_8b/`.
+
+These numbers were recorded **before** a fix to how chunks are stored and cited. The earlier Qdrant store mixed structured chunks with duplicated stage-1 chunks, which crowded the top 5 and got cited by page instead of requirement ID. The current code wipes the store before ingesting, filters retrieval to structured chunks, removes duplicates, snaps citations to the right requirement, and scores retrieval by requirement ID. A full re-run of the evaluation is still to do, and is expected to change these figures.
+
+## Repository layout
+
+| File | Purpose |
+|---|---|
+| `ingest.py` | Stage 1: naive fixed-size chunking (kept for comparison) |
+| `ingest_structured.py` | Stage 3: per-requirement chunking; builds `./qdrant_data` |
+| `retrieve.py` | Dense, BM25 and hybrid search, plus optional reranking |
+| `answer.py` | Prompts Ollama for cited JSON answers and verifies the quotes |
+| `ask.py` | Command-line interface for asking a question |
+| `evaluate.py` | Scores retrieval and answers against `testset.jsonl` |
+| `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
+| `requirements.csv` | Output of `list_requirements.py` for the CAN Interface spec (561 requirements) |
+| `testset.jsonl` | Evaluation questions with expected requirement IDs |
+| `results/`, `resultsllama3.1_8b/` | Saved evaluation runs |
+
+`qdrant_data/` and the spec PDF are not tracked; rebuild the store with `ingest_structured.py`.
+
+## Tuning knobs
+
+| Setting | File | Default |
+|---|---|---|
+| `TOP_K` (chunks shown to the LLM) | `ask.py` | 5 |
+| `CANDIDATES` (per retriever, before fusion or rerank) | `retrieve.py` | 30 |
+| `RRF_K` | `retrieve.py` | 60 |
+| `EMBED_MODEL` (must match between ingest and retrieve) | `ingest_structured.py`, `retrieve.py` | `BAAI/bge-small-en-v1.5` |
+| `RERANK_MODEL` | `retrieve.py` | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| `LLM_MODEL` (env var) | `answer.py` | `llama3.1:8b` |
+| `MIN_RERANK_SCORE` (refuse before calling the LLM) | `answer.py` | `None` (off) |
+| `MIN_QUOTE_WORDS`, `QUOTE_MATCH` (quote check strictness) | `answer.py` | 4, 0.8 |
+| `MAX_CHARS` (split long requirement chunks) | `ingest_structured.py` | 1800 |
+
+## Ideas for next steps
+
+- Re-run the full evaluation after the citation fix and update the table above
+- Calibrate `MIN_RERANK_SCORE` from `evaluate.py --rerank` output
+- Make the `evaluate.py` output folder configurable
+- Ingest more AUTOSAR specs (CanTp, CanSM, PduR) into the same store
+- Try a larger embedding model such as `bge-m3`
+
+## Disclaimer
+
+AUTOSAR specifications are © AUTOSAR GbR and are not redistributed here. This project is an independent experiment and is not affiliated with AUTOSAR.
