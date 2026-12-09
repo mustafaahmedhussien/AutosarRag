@@ -1,5 +1,5 @@
 """
-Scores the RAG pipeline against testset.jsonl.
+Scores the RAG pipeline against a test set (e.g. validation/testset.jsonl).
 
 Retrieval (fast, no LLM):
   hit@1  - the expected requirement ID is in the top chunk
@@ -15,9 +15,9 @@ With --rerank it also prints the top reranker score for answerable vs. negative
 questions, which is what you use to set MIN_RERANK_SCORE in answer.py.
 
 Usage:
-    python evaluate.py
-    python evaluate.py --answers
-    python evaluate.py --label "stage1-naive"   # saves results to results/<label>.json
+    python evaluate.py --testset validation/testset.jsonl
+    python evaluate.py --testset validation/testset.jsonl --answers
+    python evaluate.py --testset validation/testset.jsonl --label "stage1-naive"   # saves results to results/<label>.json
     python evaluate.py --mode bm25              # dense | bm25 | hybrid (default hybrid)
     python evaluate.py --rerank                 # add cross-encoder reranking on top
 """
@@ -54,7 +54,7 @@ def rank_of_first_hit(hits, expected_ids):
 def main():
     # Step 1: read the command-line options.
     parser = argparse.ArgumentParser()
-    parser.add_argument("--testset", default="testset.jsonl")
+    parser.add_argument("--testset", required=True, help="path to the test set, e.g. validation/testset.jsonl")
     parser.add_argument("--answers", action="store_true", help="also score LLM answers")
     parser.add_argument("--label", help="save results under results/<label>.json")
     parser.add_argument("--mode", default="hybrid", choices=["dense", "bm25", "hybrid"])
