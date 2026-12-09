@@ -88,13 +88,13 @@ LLM_MODEL=qwen2.5:7b python ask.py "..."
 
 ## Evaluation
 
-`validation/testset.jsonl` holds 30 hand-written questions about the CAN Interface spec: 26 answerable ones (behaviour, exact-term and multi-requirement questions), each tagged with the requirement IDs that answer it, and 4 negative questions the spec does not answer.
+`validation/testset_CANif.jsonl` holds 30 hand-written questions about the CAN Interface spec: 26 answerable ones (behaviour, exact-term and multi-requirement questions), each tagged with the requirement IDs that answer it, and 4 negative questions the spec does not answer.
 
 ```bash
-python evaluate.py --testset validation/testset.jsonl                                  # retrieval only, fast, no LLM
-python evaluate.py --testset validation/testset.jsonl --rerank                         # add the cross-encoder
-python evaluate.py --testset validation/testset.jsonl --rerank --answers               # also score LLM answers (slow)
-python evaluate.py --testset validation/testset.jsonl --rerank --answers --label stage6-cited   # save results as JSON
+python evaluate.py --testset validation/testset_CANif.jsonl                                  # retrieval only, fast, no LLM
+python evaluate.py --testset validation/testset_CANif.jsonl --rerank                         # add the cross-encoder
+python evaluate.py --testset validation/testset_CANif.jsonl --rerank --answers               # also score LLM answers (slow)
+python evaluate.py --testset validation/testset_CANif.jsonl --rerank --answers --label stage6-cited   # save results as JSON
 ```
 
 Metrics:
@@ -140,7 +140,7 @@ These numbers were recorded **before** a fix to how chunks are stored and cited.
 | `evaluate.py` | Scores retrieval and answers against a test set passed with `--testset` (required) |
 | `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
 | `requirements.csv` | Output of `list_requirements.py` for the CAN Interface spec (561 requirements) |
-| `validation/testset.jsonl` | Evaluation questions with expected requirement IDs |
+| `validation/testset_CANif.jsonl` | Evaluation questions with expected requirement IDs |
 | `results/`, `resultsllama3.1_8b/` | Saved evaluation runs |
 
 `qdrant_data/` and the spec PDF are not tracked; rebuild the store with `ingest_structured.py`.
