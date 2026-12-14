@@ -63,12 +63,6 @@ python ingest_structured.py AUTOSAR_CP_SWS_CANInterface.pdf --preview 5
 # Build ./qdrant_data (wipes any previous store first)
 python ingest_structured.py AUTOSAR_CP_SWS_CANInterface.pdf
 ```
-Add Gemini api key to the evnironment variables. This is needed only for the agentic part:
-
-```bash
-$env:GEMINI_API_KEY = "your-free-key-from-aistudio.google.com"
-```
-
 Use `--module` to change the module name written into each chunk header if you ingest a spec other than CanIf (default `CanIf`).
 
 ## Asking questions
