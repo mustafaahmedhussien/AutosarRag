@@ -1,18 +1,22 @@
 """
-Stage 7 - Agentic RAG with Gemini Interactions API (Tool Calling).
+Stage 7 - Agentic RAG with Gemini Interactions API (Tool Calling + Self-Correction).
 
 Instead of running one fixed search(question, k=5), a Gemini agent decides which
 retrieval tools to call, inspects what came back, follows cross-references, checks
 sibling requirements in the same section, and stops once it has enough evidence
 (or confirms the specification does not answer the question).
 
-Two clear phases:
+Three clear phases:
   Phase 1 - Evidence gathering (multi-turn Gemini function calling loop):
             Tools: search_spec, get_requirement, get_section, list_sections.
             Every retrieved chunk enters an EvidencePool with a stable [1..N] ID.
   Phase 2 - Grounded synthesis (Gemini structured JSON output + answer.py verifier):
             Uses the exact same JSON schema and verbatim quote check as Stage 6,
             so Stage 6 and Stage 7 are directly comparable on the same metrics.
+  Phase 3 - Verifier-driven self-correction (bounded repair loop):
+            If verify_output() drops claims (bad quote / wrong citation number),
+            feeds the exact deterministic errors back to Gemini for a targeted repair
+            and keeps the new result only if it strictly improves verification.
 
 Requires:
   pip install -U google-genai
@@ -36,6 +40,7 @@ THINKING_LEVEL = os.environ.get("THINKING_LEVEL", "low")
 
 MAX_STEPS = 4        # max tool-calling rounds before moving to synthesis
 MAX_EVIDENCE = 15    # cap on unique excerpts kept in the evidence pool
+MAX_RETRIES = 1      # max verifier-driven self-correction turns after synthesis
 
 AGENT_SYSTEM_PROMPT = """You are an AUTOSAR specification research agent.
 Your job is to gather all specification excerpts needed to answer the user's question accurately, using ONLY the provided tools.
@@ -394,7 +399,8 @@ def gather_evidence(question, max_steps=MAX_STEPS, model=GEMINI_MODEL, verbose=T
 
 # --- Phase 2: Grounded structured synthesis --------------------------------
 def synthesize_with_gemini(question, pool, model=GEMINI_MODEL):
-    """Ask Gemini to produce the strict Stage-6 JSON answer over the numbered EvidencePool."""
+    """Ask Gemini to produce the strict Stage-6 JSON answer over the numbered EvidencePool.
+    Returns (parsed_json_dict, interaction_id) so Phase 3 can chain a repair turn if needed."""
     client = _get_client()
     context = pool.format_for_synthesis()
     interaction = client.interactions.create(
@@ -408,13 +414,74 @@ def synthesize_with_gemini(question, pool, model=GEMINI_MODEL):
             "schema": SCHEMA,
         },
     )
-    return json.loads(interaction.output_text)
+    return json.loads(interaction.output_text), interaction.id
 
 
-def ask_agent(question, max_steps=MAX_STEPS, model=GEMINI_MODEL, verbose=True):
-    """Full Stage 7 pipeline: gather evidence via tool calling, synthesize JSON claims, verify quotes.
-    When verbose=True (default), streams tool-call traces live as they happen.
-    Returns an answer.py-compatible result dict plus 'hits', 'trace', and 'notes'."""
+# --- Phase 3: Verifier-driven self-correction ------------------------------
+def _result_rank(res):
+    """Comparable score for choosing the better verified result (higher is better).
+    Prefers non-refused answers, more verified claims, and fewer verifier errors."""
+    return (
+        0 if res["refused"] else 1,
+        len(res["claims"]),
+        -(len(res["dropped"]) + len(res["invalid_citations"])),
+    )
+
+
+def _build_repair_feedback(result, num_excerpts):
+    """Turn deterministic verifier failures into an actionable repair prompt for Gemini."""
+    issues = []
+    for i, d in enumerate(result["dropped"], start=1):
+        claim = d.get("claim", {})
+        issues.append(
+            f"{i}. Dropped claim: {claim.get('text', '')!r}\n"
+            f"   Cited: {claim.get('citations')} | Quote: {claim.get('quote', '')!r}\n"
+            f"   Reason: {d['why']}"
+        )
+    if result["invalid_citations"]:
+        issues.append(
+            f"- Out-of-range excerpt numbers cited: {result['invalid_citations']} "
+            f"(valid numbers are 1..{num_excerpts})."
+        )
+
+    return (
+        "Your previous JSON answer had deterministic citation/quote verification failures:\n"
+        + "\n".join(issues)
+        + "\n\nPlease return a corrected complete JSON answer following the exact same schema:\n"
+        "- Keep all valid claims that already passed.\n"
+        "- For each failed claim, either fix its excerpt number (1.."
+        f"{num_excerpts}) and copy a contiguous WORD-FOR-WORD quote of at least 4 words "
+        "directly from that excerpt, OR remove the claim if no excerpt actually states it.\n"
+        "- Do not invent quotes or use outside knowledge."
+    )
+
+
+def repair_with_gemini(feedback, previous_interaction_id, model=GEMINI_MODEL):
+    """Send verifier feedback as a stateful follow-up turn to repair failed citations/quotes.
+    Reuses previous_interaction_id so the numbered excerpts are already in server context."""
+    client = _get_client()
+    interaction = client.interactions.create(
+        model=model,
+        input=feedback,
+        system_instruction=ANSWER_SYSTEM_PROMPT,
+        generation_config={"thinking_level": THINKING_LEVEL},
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": SCHEMA,
+        },
+        previous_interaction_id=previous_interaction_id,
+    )
+    return json.loads(interaction.output_text), interaction.id
+
+
+def ask_agent(question, max_steps=MAX_STEPS, max_retries=MAX_RETRIES, model=GEMINI_MODEL, verbose=True):
+    """Full Stage 7 pipeline:
+      1. Gather evidence via Gemini tool calling
+      2. Synthesize strict JSON claims + deterministic quote verification
+      3. Self-correct if verification dropped claims or flagged invalid citations
+    When verbose=True (default), streams tool-call and self-correction traces live.
+    Returns an answer.py-compatible result dict plus 'hits', 'trace', 'notes', 'retries', 'repairs'."""
     pool, trace, notes = gather_evidence(
         question, max_steps=max_steps, model=model, verbose=verbose
     )
@@ -432,28 +499,90 @@ def ask_agent(question, max_steps=MAX_STEPS, model=GEMINI_MODEL, verbose=True):
             "hits": [],
             "trace": trace,
             "notes": notes,
+            "retries": 0,
+            "repairs": [],
         }
 
     if verbose:
         print("  Synthesizing grounded answer...", flush=True)
-    out = synthesize_with_gemini(question, pool, model=model)
-    result = verify_output(out, pool.hits)
-    result["hits"] = pool.hits
-    result["trace"] = trace
-    result["notes"] = notes
-    return result
+    out, synth_id = synthesize_with_gemini(question, pool, model=model)
+    best = verify_output(out, pool.hits)
+    repairs = []
+
+    # Self-correction triggers ONLY when deterministic verification caught a concrete error
+    # (dropped claims or invalid citation numbers). Clean refusals on negative questions
+    # have 0 dropped claims and are NOT retried, avoiding hallucination pressure.
+    for attempt in range(1, max_retries + 1):
+        if not best["dropped"] and not best["invalid_citations"]:
+            break
+
+        reasons = ", ".join(sorted({d["why"] for d in best["dropped"]}))
+        if best["invalid_citations"]:
+            reasons = (reasons + ", " if reasons else "") + "invalid citation number"
+        if verbose:
+            print(
+                f"  Verifier caught issues ({reasons}) -> self-correcting (retry {attempt}/{max_retries})...",
+                flush=True,
+            )
+
+        feedback = _build_repair_feedback(best, len(pool.hits))
+        repaired_out, synth_id = repair_with_gemini(feedback, synth_id, model=model)
+        candidate = verify_output(repaired_out, pool.hits)
+
+        accepted = _result_rank(candidate) > _result_rank(best)
+        repairs.append({
+            "attempt": attempt,
+            "before": {
+                "refused": best["refused"],
+                "claims": len(best["claims"]),
+                "dropped": len(best["dropped"]),
+                "invalid_citations": len(best["invalid_citations"]),
+            },
+            "after": {
+                "refused": candidate["refused"],
+                "claims": len(candidate["claims"]),
+                "dropped": len(candidate["dropped"]),
+                "invalid_citations": len(candidate["invalid_citations"]),
+            },
+            "accepted": accepted,
+        })
+        if accepted:
+            best = candidate
+
+        if verbose:
+            status = "accepted" if accepted else "kept previous"
+            print(
+                f"  Repair {attempt}: {len(candidate['claims'])} verified claims, "
+                f"{len(candidate['dropped'])} dropped ({status})",
+                flush=True,
+            )
+
+    best["hits"] = pool.hits
+    best["trace"] = trace
+    best["notes"] = notes
+    best["retries"] = len(repairs)
+    best["repairs"] = repairs
+    return best
 
 
 def main():
     parser = argparse.ArgumentParser(description="Stage 7 - Agentic RAG with Gemini Interactions API")
     parser.add_argument("question")
     parser.add_argument("--max-steps", type=int, default=MAX_STEPS)
+    parser.add_argument("--max-retries", type=int, default=MAX_RETRIES,
+                        help="max verifier-driven self-correction retries (0 to disable)")
     parser.add_argument("--model", default=GEMINI_MODEL)
     parser.add_argument("--show-pool", action="store_true", help="print all excerpts gathered in the evidence pool")
     parser.add_argument("--quiet", action="store_true", help="hide live tool-call traces")
     args = parser.parse_args()
 
-    res = ask_agent(args.question, max_steps=args.max_steps, model=args.model, verbose=not args.quiet)
+    res = ask_agent(
+        args.question,
+        max_steps=args.max_steps,
+        max_retries=args.max_retries,
+        model=args.model,
+        verbose=not args.quiet,
+    )
 
     if args.show_pool:
         print("\n=== Evidence Pool ===")

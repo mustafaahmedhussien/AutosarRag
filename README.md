@@ -28,7 +28,7 @@ question ──► retrieve.py ────────────────�
 | 4. Hybrid retrieval | Dense search (embeddings in Qdrant) plus BM25 keyword search, fused with Reciprocal Rank Fusion. Dense handles meaning; BM25 handles exact tokens like `SWS_CANIF_00837` or `CANIF_E_UNINIT` | `retrieve.py` |
 | 5. Reranking | Optional cross-encoder re-scores the top 30 candidates and keeps the best k | `retrieve.py` |
 | 6. Grounded answers | Excerpts are numbered `[1]..[k]` so the model can't invent requirement IDs; Ollama enforces a JSON schema; each claim must carry a verbatim quote that the code checks against the cited excerpt; nothing left means "I don't know" | `answer.py` |
-| 7. Agentic retrieval | Gemini calls local retrieval tools (`search_spec`, `get_requirement`, `get_section`, `list_sections`) in a multi-step loop, builds a deduplicated evidence pool, then produces a grounded JSON answer verified with the same quote check | `agent.py` |
+| 7. Agentic retrieval + self-correction | Gemini calls local retrieval tools (`search_spec`, `get_requirement`, `get_section`, `list_sections`) in a multi-step loop, builds a deduplicated evidence pool, produces a grounded JSON answer, and runs a bounded verifier-driven repair turn if any claim fails citation or quote verification | `agent.py` |
 
 Stage 2 was an evaluation-only step (building the test set), so it has no script of its own.
 
@@ -72,13 +72,15 @@ Use `--module` to change the module name written into each chunk header if you i
 python ask.py "What does CanIf_SetBaudrate call?"
 python ask.py --rerank --show-chunks "What happens if the transmit buffer is full?"
 python ask.py --mode dense "When does CanIf go offline?"
+python ask.py --agent "Which events cause CanIf to switch off the partial networking transmit filter again?"
 ```
 
 | Option | Meaning |
 |---|---|
 | `--mode dense\|bm25\|hybrid` | Retrieval method (default `hybrid`) |
 | `--rerank` | Rerank 30 candidates with the cross-encoder |
-| `--show-chunks` | Print the first 400 characters of each retrieved chunk |
+| `--show-chunks` | Print the first 400 characters of each retrieved chunk (or evidence pool with `--agent`) |
+| `--agent` | Stage 7: run the Gemini agentic retrieval + self-correction pipeline (`agent.py`) |
 
 The output lists the retrieved chunks (page, score, requirement ID), followed by the answer with each claim's citation and supporting quote.
 
@@ -104,23 +106,24 @@ export GEMINI_API_KEY="your-api-key"       # Linux / macOS
 # PowerShell: $env:GEMINI_API_KEY = "your-api-key"
 ```
 
-Then ask a question:
+Then ask a question (either via `agent.py` directly or `ask.py --agent`):
 
 ```bash
 python agent.py "Which events cause CanIf to switch off the partial networking transmit filter again?"
 python agent.py --show-pool "What happens to transmit requests when a CAN controller is stopped?"
-python agent.py --max-steps 6 --model gemini-4-hydrogen "What does CanIf_SetBaudrate call?"
+python agent.py --max-steps 6 --max-retries 1 --model gemini-4-hydrogen "What does CanIf_SetBaudrate call?"
 python agent.py --quiet "What termination resistance is required at each end of a CAN bus?"
 ```
 
 | Option | Meaning |
 |---|---|
 | `--max-steps N` | Maximum tool-calling rounds before synthesis (default `4`) |
+| `--max-retries N` | Maximum verifier-driven self-correction retries after synthesis (default `1`; `0` to disable) |
 | `--model NAME` | Gemini model to use (default `GEMINI_MODEL` env var or `gemini-4-hydrogen`) |
 | `--show-pool` | Print every unique excerpt gathered in the evidence pool |
 | `--quiet` | Hide live tool-call traces while the agent runs |
 
-Tool-call traces stream live as each tool executes, followed by the grounded answer verified with the same citation and verbatim quote checks as `answer.py`.
+Tool-call traces and self-correction retries stream live as they happen. If `verify_output()` drops a claim (bad quote or invalid excerpt number), `agent.py` feeds the exact deterministic failure back to Gemini via `previous_interaction_id` and accepts the repair only if it strictly improves verification. Clean refusals on negative questions trigger `0` retries.
 
 ## Evaluation
 
@@ -131,20 +134,23 @@ python evaluate.py --testset validation/testset_CANif.jsonl                     
 python evaluate.py --testset validation/testset_CANif.jsonl --rerank                         # add the cross-encoder
 python evaluate.py --testset validation/testset_CANif.jsonl --rerank --answers               # also score LLM answers (slow)
 python evaluate.py --testset validation/testset_CANif.jsonl --rerank --answers --label stage6-cited   # save results as JSON
+python evaluate.py --testset validation/testset_CANif.jsonl --agent --delay 2 --label stage7-agent    # Stage 7 agentic eval (free-tier friendly pacing)
 ```
 
 Metrics:
 
-- **hit@1 / hit@5**: the expected requirement is the top chunk / in the top 5
+- **hit@1 / hit@5 (or hit@pool with `--agent`)**: the expected requirement is the top chunk / in the top 5 (or gathered pool)
+- **all-IDs**: every expected requirement ID was retrieved (key metric for multi-requirement questions)
 - **MRR**: mean reciprocal rank of the first correct chunk
-- **cited**: a surviving claim cites an expected requirement ID
+- **cited / cited all**: a surviving claim cites an expected requirement ID / every expected ID
 - **false refusals**: an answerable question got "I don't know"
 - **refused**: a negative question correctly got "I don't know"
 - **bad citations / quote failures**: citations to non-existent excerpts, and claims dropped because their quote wasn't found in the cited excerpt
+- **Agent trajectory (`--agent`)**: average tool calls (answerable vs. negative), average evidence pool size, per-tool usage counts, and self-corrections triggered/accepted
 
 With `--rerank`, it also prints the top reranker score for answerable versus negative questions, which you can use to calibrate `MIN_RERANK_SCORE` in `answer.py` (unset by default, so the retrieval gate is off).
 
-Note: `--label` currently saves to `resultsllama3.1_8b/<label>.json`, not `results/` as the script's usage text says.
+Use `--out-dir` to choose where `--label` saves JSON files (default `results/`).
 
 ### Results so far
 
@@ -198,6 +204,7 @@ These numbers were recorded **before** a fix to how chunks are stored and cited.
 | `GEMINI_MODEL` (env var) | `agent.py` | `gemini-4-hydrogen` |
 | `THINKING_LEVEL` (env var) | `agent.py` | `low` |
 | `MAX_STEPS` (max tool-calling rounds) | `agent.py` | 4 |
+| `MAX_RETRIES` (max verifier-driven repair turns) | `agent.py` | 1 |
 | `MAX_EVIDENCE` (unique excerpts kept in pool) | `agent.py` | 15 |
 
 ## Ideas for next steps
