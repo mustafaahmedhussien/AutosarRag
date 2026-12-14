@@ -24,7 +24,7 @@ LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")   # must match `ollama li
 
 # Retrieval gate. None = off. Set it after looking at the score report from
 # `python evaluate.py --rerank`: pick a value between the negatives' and the positives' top scores.
-MIN_RERANK_SCORE = None
+MIN_RERANK_SCORE = -1
 
 # Quote check: a quote needs at least this many words, and this share of its
 # 3-word sequences must appear in the cited excerpt (1.0 = exact, 0.8 tolerates small slips).
@@ -158,29 +158,12 @@ def ask_llm(question, hits):
     return json.loads(resp.json()["message"]["content"])
 
 
-def answer(question, hits):
-    """Returns a dict:
-       refused, reason,
-       claims             [{text, citations (source keys), quote}]  - verified claims only
-       dropped            [{claim, why}]                             - claims that failed a check
-       invalid_citations  [numbers the model cited that don't exist]
-       quote_failures     number of claims dropped because the quote wasn't in the cited excerpt
-       sources            {source key: payload}"""
-    # Empty result; filled in below. "snapped" records citations moved by snap_citation().
+def verify_output(out, hits):
+    """Verify the LLM's structured JSON output against the retrieved hits.
+    Checks layers 3 (valid excerpt numbers) and 4 (verbatim quote check + citation snapping)."""
     result = {"refused": False, "reason": "", "claims": [], "dropped": [],
               "invalid_citations": [], "quote_failures": 0, "sources": {}, "snapped": []}
 
-    # 1. retrieval gate
-    if not hits:
-        return {**result, "refused": True, "reason": "nothing retrieved"}
-    # Refuse early if the best reranked chunk scores too low (gate is off while MIN_RERANK_SCORE is None).
-    if MIN_RERANK_SCORE is not None and getattr(hits[0], "reranked", False) \
-            and hits[0].score < MIN_RERANK_SCORE:
-        return {**result, "refused": True,
-                "reason": f"best rerank score {hits[0].score:.2f} < {MIN_RERANK_SCORE}"}
-
-    # 2. structured generation
-    out = ask_llm(question, hits)
     if not out.get("supported") or not out.get("claims"):
         return {**result, "refused": True, "reason": "model: not supported by excerpts"}
 
@@ -231,6 +214,33 @@ def answer(question, hits):
     if not result["claims"]:
         return {**result, "refused": True, "reason": "no claim passed the citation and quote checks"}
     return result
+
+
+def answer(question, hits):
+    """Returns a dict:
+       refused, reason,
+       claims             [{text, citations (source keys), quote}]  - verified claims only
+       dropped            [{claim, why}]                             - claims that failed a check
+       invalid_citations  [numbers the model cited that don't exist]
+       quote_failures     number of claims dropped because the quote wasn't in the cited excerpt
+       sources            {source key: payload}"""
+    empty = {"refused": False, "reason": "", "claims": [], "dropped": [],
+             "invalid_citations": [], "quote_failures": 0, "sources": {}, "snapped": []}
+
+    # 1. retrieval gate
+    if not hits:
+        return {**empty, "refused": True, "reason": "nothing retrieved"}
+    # Refuse early if the best reranked chunk scores too low (gate is off while MIN_RERANK_SCORE is None).
+    if MIN_RERANK_SCORE is not None and getattr(hits[0], "reranked", False) \
+            and hits[0].score < MIN_RERANK_SCORE:
+        return {**empty, "refused": True,
+                "reason": f"best rerank score {hits[0].score:.2f} < {MIN_RERANK_SCORE}"}
+
+    # 2. structured generation
+    out = ask_llm(question, hits)
+
+    # 3 + 4. deterministic citation and quote verification
+    return verify_output(out, hits)
 
 
 # Find the stored chunk (payload) of a requirement ID, so its section and page can be shown.

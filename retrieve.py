@@ -208,3 +208,78 @@ def search(question, k=5, mode="hybrid", rerank_results=False):
         raise ValueError(f"unknown mode {mode!r}: use dense, bm25 or hybrid")
     # Optionally re-score the pool with the cross-encoder and keep the best k.
     return rerank(question, hits, k) if rerank_results else hits
+
+
+# ---------- Stage 7: structured lookup tools for the agent ----------
+def _section_sort_key(section):
+    """Sort section headings naturally ('7.2 ...' before '7.10 ...')."""
+    head = (section or "").split(" ")[0]
+    nums = [int(p) for p in head.split(".") if p.isdigit()]
+    return (nums or [9999], section or "")
+
+
+def get_requirement(req_id):
+    """Exact lookup by requirement ID (e.g. 'SWS_CANIF_00837' or '[SWS_CANIF_00837]').
+    Returns all chunks for that ID (a long requirement may be split into multiple chunks)."""
+    _get_bm25()
+    target = req_id.strip().strip("[]").upper()
+    if not target:
+        return []
+    hits = [
+        Hit(cid, payload, 1.0)
+        for cid, payload in zip(_bm25_ids, _bm25_payloads)
+        if (payload.get("req_id") or "").upper() == target
+    ]
+    return dedupe(hits)
+
+
+def get_section(section_query, limit=12):
+    """Fetch chunks belonging to a section by number ('7.11.2') or title substring ('Buffer')."""
+    _get_bm25()
+    q = section_query.strip().lower()
+    if not q:
+        return []
+    is_num = bool(re.fullmatch(r"\d+(?:\.\d+)*", q))
+    matches = []
+    for cid, payload in zip(_bm25_ids, _bm25_payloads):
+        sec = (payload.get("section") or "").strip()
+        sec_low = sec.lower()
+        if is_num:
+            # Exact section number match so '7.1' does not match '7.11'.
+            if sec_low == q or sec_low.startswith(q + " "):
+                matches.append(Hit(cid, payload, 1.0))
+        else:
+            if q in sec_low:
+                matches.append(Hit(cid, payload, 1.0))
+    matches.sort(key=lambda h: (
+        _section_sort_key(h.payload.get("section")),
+        h.payload.get("page", 0),
+        0 if h.payload.get("kind") == "requirement" else 1,
+        h.payload.get("req_id") or "",
+    ))
+    return dedupe(matches)[:limit]
+
+
+def list_sections(keyword=""):
+    """Return a table-of-contents summary of stored sections, optionally filtered by keyword."""
+    _get_bm25()
+    kw = keyword.strip().lower()
+    summary = {}
+    for payload in _bm25_payloads:
+        sec = (payload.get("section") or "").strip()
+        if not sec:
+            continue
+        if kw and kw not in sec.lower():
+            continue
+        entry = summary.setdefault(sec, {
+            "section": sec,
+            "page": payload.get("page", 0),
+            "requirements": 0,
+            "prose": 0,
+        })
+        entry["page"] = min(entry["page"], payload.get("page", entry["page"]))
+        if payload.get("kind") == "requirement":
+            entry["requirements"] += 1
+        else:
+            entry["prose"] += 1
+    return sorted(summary.values(), key=lambda e: _section_sort_key(e["section"]))

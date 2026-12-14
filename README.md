@@ -2,7 +2,7 @@
 
 A small, fully local retrieval-augmented generation (RAG) pipeline for asking questions about AUTOSAR specifications. It reads a spec PDF (built and tested on the AUTOSAR Classic Platform **SWS CAN Interface**), stores it in a local Qdrant vector store, retrieves the most relevant requirements for a question, and asks a local LLM through Ollama for an answer that cites the requirement IDs it relies on. If the retrieved parts of the spec don't support an answer, it says "I don't know" instead of guessing.
 
-Everything runs on your machine: no cloud APIs, no API keys.
+Everything in Stages 1–6 runs locally on your machine with no cloud APIs or API keys. Stage 7 (`agent.py`) adds an optional agentic retrieval mode powered by Google's free Gemini API (`gemini-4-hydrogen`).
 
 The repository is organised as a series of stages, each one an improvement over the last, with an evaluation script and saved results so the effect of each change can be measured.
 
@@ -28,13 +28,15 @@ question ──► retrieve.py ────────────────�
 | 4. Hybrid retrieval | Dense search (embeddings in Qdrant) plus BM25 keyword search, fused with Reciprocal Rank Fusion. Dense handles meaning; BM25 handles exact tokens like `SWS_CANIF_00837` or `CANIF_E_UNINIT` | `retrieve.py` |
 | 5. Reranking | Optional cross-encoder re-scores the top 30 candidates and keeps the best k | `retrieve.py` |
 | 6. Grounded answers | Excerpts are numbered `[1]..[k]` so the model can't invent requirement IDs; Ollama enforces a JSON schema; each claim must carry a verbatim quote that the code checks against the cited excerpt; nothing left means "I don't know" | `answer.py` |
+| 7. Agentic retrieval | Gemini calls local retrieval tools (`search_spec`, `get_requirement`, `get_section`, `list_sections`) in a multi-step loop, builds a deduplicated evidence pool, then produces a grounded JSON answer verified with the same quote check | `agent.py` |
 
 Stage 2 was an evaluation-only step (building the test set), so it has no script of its own.
 
 ## Requirements
 
 - Python 3.10 or newer
-- [Ollama](https://ollama.com) running locally, with a model pulled (default `llama3.1:8b`)
+- [Ollama](https://ollama.com) running locally, with a model pulled (default `llama3.1:8b`) for Stages 1–6
+- Optional (for Stage 7 `agent.py`): a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) and `google-genai>=3.8.0` (included in `requirements.txt`)
 - The AUTOSAR spec PDF. It is not included in this repository; download it from [autosar.org](https://www.autosar.org/standards). The pipeline was developed against `AUTOSAR_CP_SWS_CANInterface.pdf`.
 
 The embedding model (`BAAI/bge-small-en-v1.5`) and reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`) are downloaded from Hugging Face automatically on first use.
@@ -86,6 +88,40 @@ To use a different Ollama model, set `LLM_MODEL`:
 LLM_MODEL=qwen2.5:7b python ask.py "..."
 ```
 
+## Agentic mode (`agent.py`)
+
+For multi-requirement questions or questions that follow cross-references, `agent.py` lets Gemini (`gemini-4-hydrogen` via the Interactions API) drive retrieval across multiple tool calls instead of a single fixed top-5 search:
+
+- `search_spec(query, mode, top_k)` — hybrid, BM25, or dense search with cross-encoder reranking
+- `get_requirement(req_id)` — exact lookup of a referenced requirement ID (e.g. `SWS_CANIF_00837`)
+- `get_section(section_query, limit)` — fetch sibling requirements and prose from a section (e.g. `7.25`)
+- `list_sections(keyword)` — inspect the specification table of contents when searches miss
+
+Set your Gemini API key (free tier from [Google AI Studio](https://aistudio.google.com/apikey)):
+
+```bash
+export GEMINI_API_KEY="your-api-key"       # Linux / macOS
+# PowerShell: $env:GEMINI_API_KEY = "your-api-key"
+```
+
+Then ask a question:
+
+```bash
+python agent.py "Which events cause CanIf to switch off the partial networking transmit filter again?"
+python agent.py --show-pool "What happens to transmit requests when a CAN controller is stopped?"
+python agent.py --max-steps 6 --model gemini-4-hydrogen "What does CanIf_SetBaudrate call?"
+python agent.py --quiet "What termination resistance is required at each end of a CAN bus?"
+```
+
+| Option | Meaning |
+|---|---|
+| `--max-steps N` | Maximum tool-calling rounds before synthesis (default `4`) |
+| `--model NAME` | Gemini model to use (default `GEMINI_MODEL` env var or `gemini-4-hydrogen`) |
+| `--show-pool` | Print every unique excerpt gathered in the evidence pool |
+| `--quiet` | Hide live tool-call traces while the agent runs |
+
+Tool-call traces stream live as each tool executes, followed by the grounded answer verified with the same citation and verbatim quote checks as `answer.py`.
+
 ## Evaluation
 
 `validation/testset_CANif.jsonl` holds 30 hand-written questions about the CAN Interface spec: 26 answerable ones (behaviour, exact-term and multi-requirement questions), each tagged with the requirement IDs that answer it, and 4 negative questions the spec does not answer.
@@ -134,8 +170,9 @@ These numbers were recorded **before** a fix to how chunks are stored and cited.
 |---|---|
 | `ingest.py` | Stage 1: naive fixed-size chunking (kept for comparison) |
 | `ingest_structured.py` | Stage 3: per-requirement chunking; builds `./qdrant_data` |
-| `retrieve.py` | Dense, BM25 and hybrid search, plus optional reranking |
-| `answer.py` | Prompts Ollama for cited JSON answers and verifies the quotes |
+| `retrieve.py` | Dense, BM25 and hybrid search, optional reranking, and structured lookup tools (`get_requirement`, `get_section`, `list_sections`) |
+| `answer.py` | Prompts Ollama for cited JSON answers and verifies citations and quotes (`verify_output`) |
+| `agent.py` | Stage 7: Gemini Interactions API agentic retrieval loop with live traces and grounded synthesis |
 | `ask.py` | Command-line interface for asking a question |
 | `evaluate.py` | Scores retrieval and answers against a test set passed with `--testset` (required) |
 | `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
@@ -158,6 +195,10 @@ These numbers were recorded **before** a fix to how chunks are stored and cited.
 | `MIN_RERANK_SCORE` (refuse before calling the LLM) | `answer.py` | `None` (off) |
 | `MIN_QUOTE_WORDS`, `QUOTE_MATCH` (quote check strictness) | `answer.py` | 4, 0.8 |
 | `MAX_CHARS` (split long requirement chunks) | `ingest_structured.py` | 1800 |
+| `GEMINI_MODEL` (env var) | `agent.py` | `gemini-4-hydrogen` |
+| `THINKING_LEVEL` (env var) | `agent.py` | `low` |
+| `MAX_STEPS` (max tool-calling rounds) | `agent.py` | 4 |
+| `MAX_EVIDENCE` (unique excerpts kept in pool) | `agent.py` | 15 |
 
 ## Ideas for next steps
 
