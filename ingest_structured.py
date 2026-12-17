@@ -29,9 +29,10 @@ HEADER_BOTTOM = 95   # points from the top: everything above is the page header
 FOOTER_TOP = 795     # everything below is the page footer ("48 of 255  Document ID ...")
 MAX_CHARS = 1800     # longer chunks get split (bge-small reads ~512 tokens)
 
-# Matches a requirement ID at the START of a line, e.g. "[SWS_CANIF_00837]".
+# Matches a requirement ID at the START of a line, e.g. "[SWS_CANIF_00837]"
+# or a configuration constraint like "[SWS_CANIF_CONSTR_00001]".
 # The part inside ( ) is captured, so m.group(1) gives "SWS_CANIF_00837" without brackets.
-DEF_RE = re.compile(r"^\[((?:SWS|ECUC)_[A-Za-z0-9]+_\d{5})\]", re.MULTILINE)
+DEF_RE = re.compile(r"^\[((?:SWS|ECUC)_[A-Za-z0-9]+(?:_CONSTR)?_\d{5})\]", re.MULTILINE)
 
 
 # ---------- 1. read the body text, line by line, with page numbers ----------
