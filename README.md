@@ -169,6 +169,30 @@ Files are in `results/` and `resultsllama3.1_8b/`.
 
 These numbers were recorded **before** a fix to how chunks are stored and cited. The earlier Qdrant store mixed structured chunks with duplicated stage-1 chunks, which crowded the top 5 and got cited by page instead of requirement ID. The current code wipes the store before ingesting, filters retrieval to structured chunks, removes duplicates, snaps citations to the right requirement, and scores retrieval by requirement ID. A full re-run of the evaluation is still to do, and is expected to change these figures.
 
+## Traceability (SRS → SWS links)
+
+A follow-up project: given a high-level requirement such as `[SRS_Can_01008]`, find the `SWS_CANIF_...` requirements that implement it. Step 1 builds the labelled test set from the spec itself:
+
+```bash
+python extract_traceability.py AUTOSAR_CP_SWS_CANInterface.pdf [--srs AUTOSAR_CP_SRS_CAN.pdf]
+```
+
+It reads the links from two places in the spec, the chapter 6 "Requirements Tracing" table and the `Upstream requirements:` line under each SWS requirement, and cross-checks them. For the CAN Interface R24-11 spec they agree exactly: 42 upstream requirements (30 `SRS_Can`, 11 `SRS_BSW`, 1 `RS_Ids`), 158 links, 138 distinct SWS requirements. Annex A lists 31 more upstream requirements as "not applicable"; those are written separately as negatives (correct answer: no links).
+
+Outputs in `traceability/`:
+
+| File | Content |
+|---|---|
+| `testset_CANInterface.jsonl` | One record per upstream requirement: `srs_id`, `title` (from the chapter 6 table), `text`/`rationale` (only with `--srs`), `relevant` (the SWS IDs) |
+| `links_CANInterface.csv` | One row per link, with which source it came from |
+| `not_applicable_CANInterface.jsonl` | Annex A upstream requirements with no implementing SWS |
+
+Things to know before Stage 2:
+
+- Most queries have one correct link: 30 of 42 upstream requirements map to a single SWS requirement, and three (`SRS_BSW_00323`, `SRS_Can_02003`, `RS_Ids_00810`) map to 39, 38 and 15. Report recall@k per bucket, or macro-averaged, so those three don't dominate.
+- The SWS chunks contain their own `Upstream requirements: SRS_...` line, which gives the answer away to BM25 if the SRS ID ends up in the query. Use only the SRS text as the query, and strip that line from the indexed text for a fair test (a real tool would run on SWS text that has no tags yet).
+- `ingest_structured.py` now also indexes the 14 `SWS_CANIF_CONSTR_...` configuration constraints, which are linked from `SRS_Can_02003`. Re-run it to rebuild the store.
+
 ## Repository layout
 
 | File | Purpose |
@@ -180,6 +204,7 @@ These numbers were recorded **before** a fix to how chunks are stored and cited.
 | `agent.py` | Stage 7: Gemini Interactions API agentic retrieval loop with live traces and grounded synthesis |
 | `ask.py` | Command-line interface for asking a question |
 | `evaluate.py` | Scores retrieval and answers against a test set passed with `--testset` (required) |
+| `extract_traceability.py` | Extracts the SRS → SWS traceability links from a spec into `traceability/` |
 | `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
 | `requirements.csv` | Output of `list_requirements.py` for the CAN Interface spec (561 requirements) |
 | `validation/testset_CANif.jsonl` | Evaluation questions with expected requirement IDs |
