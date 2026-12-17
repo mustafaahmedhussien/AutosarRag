@@ -193,6 +193,23 @@ Things to know before Stage 2:
 - The SWS chunks contain their own `Upstream requirements: SRS_...` line, which gives the answer away to BM25 if the SRS ID ends up in the query. Use only the SRS text as the query, and strip that line from the indexed text for a fair test (a real tool would run on SWS text that has no tags yet).
 - `ingest_structured.py` now also indexes the 14 `SWS_CANIF_CONSTR_...` configuration constraints, which are linked from `SRS_Can_02003`. Re-run it to rebuild the store.
 
+### Step 2: hybrid search with the SRS text as the query
+
+```bash
+python evaluate_trace.py AUTOSAR_CP_SWS_CANInterface.pdf --mode hybrid          # also: bm25, dense, --rerank
+```
+
+`evaluate_trace.py` rebuilds the search corpus from the PDF with the Stage 3 chunker, keeps only the SWS requirement chunks (373 requirements), and removes each chunk's `Upstream requirements:` line. It embeds them in memory, so the Qdrant store isn't used. It reports recall@1/5/10/20/50, hit@10, nDCG@10 and MRR, macro-averaged and per bucket (1 link, 2–5, >5), plus micro recall@10 over all 158 links. Per-query ranks go to `traceability/results/`.
+
+BM25 baseline (SRS titles only; dense and hybrid still to be run locally):
+
+| | n | recall@10 | recall@50 | nDCG@10 | MRR |
+|---|---|---|---|---|---|
+| all (macro) | 42 | 0.43 | 0.67 | 0.27 | 0.24 |
+| 1 link | 30 | 0.53 | 0.80 | 0.31 | 0.26 |
+| 2–5 links | 8 | 0.15 | 0.27 | 0.10 | 0.10 |
+| >5 links | 4 | 0.24 | 0.45 | 0.33 | 0.34 |
+
 ## Repository layout
 
 | File | Purpose |
@@ -205,6 +222,7 @@ Things to know before Stage 2:
 | `ask.py` | Command-line interface for asking a question |
 | `evaluate.py` | Scores retrieval and answers against a test set passed with `--testset` (required) |
 | `extract_traceability.py` | Extracts the SRS → SWS traceability links from a spec into `traceability/` |
+| `evaluate_trace.py` | Traceability step 2: scores SRS → SWS retrieval (recall@k, nDCG, MRR) |
 | `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
 | `requirements.csv` | Output of `list_requirements.py` for the CAN Interface spec (561 requirements) |
 | `validation/testset_CANif.jsonl` | Evaluation questions with expected requirement IDs |
