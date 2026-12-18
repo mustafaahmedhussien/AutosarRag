@@ -260,3 +260,18 @@ BM25 baseline (SRS titles only; dense and hybrid still to be run locally):
 ## Disclaimer
 
 AUTOSAR specifications are © AUTOSAR GbR and are not redistributed here. This project is an independent experiment and is not affiliated with AUTOSAR.
+
+## Quality gate (CI)
+
+Every pull request into `main` runs `.github/workflows/quality-gate.yml`, and `main` is protected so a PR can only merge once the `quality-gate` check passes. The check is offline and fast (no models, no Qdrant store, no LLM):
+
+1. `ruff check .` for real bugs (syntax errors, undefined names, unused imports/variables; rules in `ruff.toml`)
+2. `python -m compileall` on every script
+3. `pytest` (tests in `tests/`): quote checks, citation snapping and output verification in `answer.py`, tokenizer/dedupe/RRF in `retrieve.py`, scoring in `evaluate.py`, and sanity checks on the test sets and result JSON files
+
+Run it locally before pushing:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && python -m compileall -q . && pytest -q
+```
