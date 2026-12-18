@@ -200,7 +200,7 @@ def _int_arg(args, key, default, lo, hi):
     something that is not a number (e.g. "five" or null), and clamp it to [lo, hi]."""
     try:
         value = int(args.get(key, default))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         value = default
     return max(lo, min(value, hi))
 
@@ -211,7 +211,8 @@ def _safe_run_tool(name, args, pool):
     try:
         return _run_tool(name, args, pool)
     except Exception as exc:   # any tool failure goes back to the model as an error
-        trace = {"tool": name, "args": dict(args or {}), "found": 0, "new_excerpts": 0,
+        safe_args = dict(args) if isinstance(args, dict) else {"raw": args}
+        trace = {"tool": name, "args": safe_args, "found": 0, "new_excerpts": 0,
                  "sources": [], "error": f"{type(exc).__name__}: {exc}"}
         return {"error": f"Tool {name!r} failed: {type(exc).__name__}: {exc}"}, trace
 

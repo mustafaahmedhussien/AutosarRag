@@ -136,7 +136,13 @@ def _get_bm25():
                 "Run `python ingest_structured.py` first."
             )
         # Index the tokenized text of every chunk.
-        _bm25 = BM25Okapi([tokenize(p["text"]) for p in payloads])
+        corpus = [tokenize(p["text"]) for p in payloads]
+        if not any(corpus):
+            raise RuntimeError(
+                "Structured chunks contain no searchable BM25 text. "
+                "Re-ingest the specification or check the chunking configuration."
+            )
+        _bm25 = BM25Okapi(corpus)
         _bm25_ids, _bm25_payloads = ids, payloads
     return _bm25
 
