@@ -40,7 +40,8 @@ jobs:
         run: ruff check .
 
       - name: Byte-compile every script
-        run: python -m compileall -q .
+        # -x skips virtualenvs inside the repo (third-party code, e.g. torch, may not compile on this Python)
+        run: python -m compileall -q -x "[\\/]\.?venv[\\/]" .
 
       - name: Unit and data tests (pytest)
         run: pytest -q

@@ -35,7 +35,16 @@ def test_traceability_sets(name):
         assert all(REQ_ID.match(i) for i in r["relevant"]), r["srs_id"]
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(ROOT, "**", "*.json"), recursive=True)))
+def _committed_json_files():
+    """Every .json in the repo, skipping virtualenvs and hidden folders (.venv, .git, ...)."""
+    skip = {"venv", "node_modules", "__pycache__"}
+    for path in glob.glob(os.path.join(ROOT, "**", "*.json"), recursive=True):
+        parts = os.path.relpath(path, ROOT).split(os.sep)[:-1]
+        if not any(p.startswith(".") or p in skip for p in parts):
+            yield path
+
+
+@pytest.mark.parametrize("path", sorted(_committed_json_files()))
 def test_json_files_parse(path):
     with open(path, encoding="utf-8") as f:
         json.load(f)
