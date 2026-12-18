@@ -1,0 +1,8 @@
+# Used by the CI quality gate (.github/workflows/quality-gate.yml).
+# Deliberately leaves out sentence-transformers / torch: tests never load a model.
+ruff
+pytest
+requests
+qdrant-client>=1.10
+rank_bm25
+pymupdf

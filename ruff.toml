@@ -1,0 +1,7 @@
+# Lint rules for the CI quality gate: real bugs only (syntax errors, undefined names,
+# unused imports/variables), not style. Tighten later if wanted.
+target-version = "py310"
+extend-exclude = ["*_old.py", "backup-*"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841"]
