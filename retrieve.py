@@ -109,10 +109,15 @@ def tokenize(text):
 
 
 def _get_bm25():
-    """Build the BM25 keyword index once, from all structured chunks in Qdrant."""
+    """Build the BM25 keyword index once, from all structured chunks in Qdrant.
+
+    Raises RuntimeError with a clear message when the store holds no structured chunks
+    (nothing ingested yet, or only old stage-1 chunks), instead of rank_bm25's ZeroDivisionError."""
     global _bm25, _bm25_ids, _bm25_payloads
     if _bm25 is None:
         client, offset = _get_client(), None
+        # Collect into local lists first, so a failed build leaves no half-filled state behind.
+        ids, payloads = [], []
         # scroll() reads the collection page by page (256 points at a time);
         # it returns the offset of the next page, or None when there is nothing left.
         while True:
@@ -121,12 +126,18 @@ def _get_bm25():
             for p in points:
                 if p.payload.get("kind") not in CHUNK_KINDS:   # skip old stage-1 chunks
                     continue
-                _bm25_ids.append(str(p.id))
-                _bm25_payloads.append(p.payload)
+                ids.append(str(p.id))
+                payloads.append(p.payload)
             if offset is None:
                 break
+        if not payloads:
+            raise RuntimeError(
+                f"No structured chunks found in collection {COLLECTION!r} at {DB_PATH!r}. "
+                "Run `python ingest_structured.py` first."
+            )
         # Index the tokenized text of every chunk.
-        _bm25 = BM25Okapi([tokenize(p["text"]) for p in _bm25_payloads])
+        _bm25 = BM25Okapi([tokenize(p["text"]) for p in payloads])
+        _bm25_ids, _bm25_payloads = ids, payloads
     return _bm25
 
 

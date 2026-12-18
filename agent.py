@@ -195,6 +195,27 @@ def _get_client():
 
 
 # --- Tool execution --------------------------------------------------------
+def _int_arg(args, key, default, lo, hi):
+    """Read an integer tool argument, falling back to the default when the model sends
+    something that is not a number (e.g. "five" or null), and clamp it to [lo, hi]."""
+    try:
+        value = int(args.get(key, default))
+    except (TypeError, ValueError):
+        value = default
+    return max(lo, min(value, hi))
+
+
+def _safe_run_tool(name, args, pool):
+    """Run a tool, but turn any exception into an error payload for the model,
+    so one bad call (or a retrieval failure) does not crash the whole agent run."""
+    try:
+        return _run_tool(name, args, pool)
+    except Exception as exc:   # any tool failure goes back to the model as an error
+        trace = {"tool": name, "args": dict(args or {}), "found": 0, "new_excerpts": 0,
+                 "sources": [], "error": f"{type(exc).__name__}: {exc}"}
+        return {"error": f"Tool {name!r} failed: {type(exc).__name__}: {exc}"}, trace
+
+
 def _run_tool(name, args, pool):
     """Execute one local retrieval tool, update the EvidencePool, and return (tool_payload, trace_entry)."""
     args = args or {}
@@ -204,7 +225,7 @@ def _run_tool(name, args, pool):
         mode = args.get("mode", "hybrid")
         if mode not in ("hybrid", "bm25", "dense"):
             mode = "hybrid"
-        top_k = max(1, min(int(args.get("top_k", 5)), 8))
+        top_k = _int_arg(args, "top_k", 5, 1, 8)
         hits = search(query, k=top_k, mode=mode, rerank_results=True) if query else []
         added = pool.add(hits)
         excerpts = [
@@ -254,7 +275,7 @@ def _run_tool(name, args, pool):
 
     if name == "get_section":
         section_query = str(args.get("section_query", "")).strip()
-        limit = max(1, min(int(args.get("limit", 12)), 15))
+        limit = _int_arg(args, "limit", 12, 1, 15)
         hits = get_section(section_query, limit=limit)
         added = pool.add(hits)
         excerpts = [
@@ -312,6 +333,7 @@ def format_trace_line(t):
     return (
         f"  Step {t['step']} | {t['tool']}({_format_args(t['args'])}) -> "
         f"{t['found']} found ({t['new_excerpts']} new) [{_format_sources(t['sources'])}]"
+        + (f" ERROR {t['error']}" if t.get("error") else "")
     )
 
 
@@ -360,13 +382,14 @@ def gather_evidence(question, max_steps=MAX_STEPS, model=GEMINI_MODEL, verbose=T
                         end="",
                         flush=True,
                     )
-                payload, tr = _run_tool(step.name, step.arguments, pool)
+                payload, tr = _safe_run_tool(step.name, step.arguments, pool)
                 tr["step"] = step_num
                 trace.append(tr)
                 if verbose:
                     print(
                         f"{tr['found']} found ({tr['new_excerpts']} new) "
-                        f"[{_format_sources(tr['sources'])}]",
+                        f"[{_format_sources(tr['sources'])}]"
+                        + (f" ERROR {tr['error']}" if tr.get("error") else ""),
                         flush=True,
                     )
                 function_results.append({

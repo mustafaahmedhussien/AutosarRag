@@ -22,8 +22,9 @@ import requests   # HTTP calls to the local Ollama server
 OLLAMA_URL = "http://localhost:11434/api/chat"   # Ollama's chat endpoint on this machine
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")   # must match `ollama list`
 
-# Retrieval gate. None = off. Set it after looking at the score report from
-# `python evaluate.py --rerank`: pick a value between the negatives' and the positives' top scores.
+# Retrieval gate (only applies to reranked hits). None = off. The value sits between the
+# negatives' and the positives' top rerank scores from `python evaluate.py --rerank`
+# (Dec 2026 run: negatives -9.97..-4.41, answerable 1.15..7.96). Re-check it after re-ingesting.
 MIN_RERANK_SCORE = -1
 
 # Quote check: a quote needs at least this many words, and this share of its
@@ -230,7 +231,7 @@ def answer(question, hits):
     # 1. retrieval gate
     if not hits:
         return {**empty, "refused": True, "reason": "nothing retrieved"}
-    # Refuse early if the best reranked chunk scores too low (gate is off while MIN_RERANK_SCORE is None).
+    # Refuse early if the best reranked chunk scores too low (set MIN_RERANK_SCORE = None to turn the gate off).
     if MIN_RERANK_SCORE is not None and getattr(hits[0], "reranked", False) \
             and hits[0].score < MIN_RERANK_SCORE:
         return {**empty, "refused": True,

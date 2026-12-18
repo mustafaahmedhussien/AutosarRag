@@ -147,7 +147,7 @@ Metrics:
 - **bad citations / quote failures**: citations to non-existent excerpts, and claims dropped because their quote wasn't found in the cited excerpt
 - **Agent trajectory (`--agent`)**: average tool calls (answerable vs. negative), average evidence pool size, per-tool usage counts, and self-corrections triggered/accepted
 
-With `--rerank`, it also prints the top reranker score for answerable versus negative questions, which you can use to calibrate `MIN_RERANK_SCORE` in `answer.py` (unset by default, so the retrieval gate is off).
+With `--rerank`, it also prints the top reranker score for answerable versus negative questions, which you can use to calibrate `MIN_RERANK_SCORE` in `answer.py` (default `-1`, set from an earlier run; set it to `None` to turn the retrieval gate off).
 
 Use `--out-dir` to choose where `--label` saves JSON files (default `results/`).
 
@@ -240,7 +240,7 @@ BM25 baseline (SRS titles only; dense and hybrid still to be run locally):
 | `EMBED_MODEL` (must match between ingest and retrieve) | `ingest_structured.py`, `retrieve.py` | `BAAI/bge-small-en-v1.5` |
 | `RERANK_MODEL` | `retrieve.py` | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | `LLM_MODEL` (env var) | `answer.py` | `llama3.1:8b` |
-| `MIN_RERANK_SCORE` (refuse before calling the LLM) | `answer.py` | `None` (off) |
+| `MIN_RERANK_SCORE` (refuse before calling the LLM) | `answer.py` | `-1` (`None` turns it off) |
 | `MIN_QUOTE_WORDS`, `QUOTE_MATCH` (quote check strictness) | `answer.py` | 4, 0.8 |
 | `MAX_CHARS` (split long requirement chunks) | `ingest_structured.py` | 1800 |
 | `GEMINI_MODEL` (env var) | `agent.py` | `gemini-4-hydrogen` |
@@ -252,7 +252,7 @@ BM25 baseline (SRS titles only; dense and hybrid still to be run locally):
 ## Ideas for next steps
 
 - Re-run the full evaluation after the citation fix and update the table above
-- Calibrate `MIN_RERANK_SCORE` from `evaluate.py --rerank` output
+- Re-check `MIN_RERANK_SCORE` against `evaluate.py --rerank` output on the current store
 - Make the `evaluate.py` output folder configurable
 - Ingest more AUTOSAR specs (CanTp, CanSM, PduR) into the same store
 - Try a larger embedding model such as `bge-m3`
