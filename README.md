@@ -223,8 +223,7 @@ BM25 baseline (SRS titles only; dense and hybrid still to be run locally):
 | `evaluate.py` | Scores retrieval and answers against a test set passed with `--testset` (required) |
 | `extract_traceability.py` | Extracts the SRS → SWS traceability links from a spec into `traceability/` |
 | `evaluate_trace.py` | Traceability step 2: scores SRS → SWS retrieval (recall@k, nDCG, MRR) |
-| `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions |
-| `requirements.csv` | Output of `list_requirements.py` for the CAN Interface spec (561 requirements) |
+| `list_requirements.py` | Extracts every requirement ID with its page and opening text into `requirements.csv`, to help write test questions. The CSV contains AUTOSAR spec text, so it stays local and is not in this repo |
 | `validation/testset_CANif.jsonl` | Evaluation questions with expected requirement IDs |
 | `results/`, `resultsllama3.1_8b/` | Saved evaluation runs |
 
